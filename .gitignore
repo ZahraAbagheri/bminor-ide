@@ -1,0 +1,11 @@
+build/
+cmake-build-*/
+*.o
+*.a
+/bminor
+/bminor_tests
+out/
+*.html.tmp
+.vscode/
+.idea/
+.DS_Store
