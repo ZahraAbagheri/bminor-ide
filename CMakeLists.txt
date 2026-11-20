@@ -25,5 +25,6 @@ endif()
 add_library(bminor_core STATIC
   src/common/source.cpp
   src/common/diagnostics.cpp
+  src/lexer/token.cpp
 )
 target_include_directories(bminor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
