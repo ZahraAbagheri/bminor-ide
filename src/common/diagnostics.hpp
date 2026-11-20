@@ -50,6 +50,10 @@ public:
     void addNote(SourceLoc loc, std::string message);
 
     const std::vector<Diagnostic>& all() const { return diags_; }
+    /// Orders diagnostics by position in the file (stable: equal positions keep
+    /// their reporting order). Phases run one after another, so without this
+    /// all lexical errors would be listed before the first syntax error.
+    void sortByLocation();
     std::size_t errorCount() const { return errors_; }
     std::size_t warningCount() const { return warnings_; }
     bool hasErrors() const { return errors_ > 0; }

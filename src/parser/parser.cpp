@@ -61,9 +61,16 @@ std::string quoted(TokenKind k) { return std::string("'") + tokenSpelling(k) + "
 
 Parser::Parser(const std::vector<Token>& tokens, DiagnosticEngine& diags) : diags_(diags) {
     toks_.reserve(tokens.size() + 1);
+    bool bad = false;  // was the previous significant token flagged by the lexer?
     for (const Token& t : tokens) {
-        if (t.isTrivia() || t.is(TokenKind::Invalid)) continue;
+        if (t.isTrivia()) continue;
+        if (t.is(TokenKind::Invalid)) {
+            bad = true;
+            continue;
+        }
         toks_.push_back(t);
+        afterBadToken_.push_back(bad ? 1 : 0);
+        bad = t.malformed;
         if (t.is(TokenKind::EndOfFile)) break;
     }
     if (toks_.empty() || !toks_.back().is(TokenKind::EndOfFile)) {
@@ -71,6 +78,7 @@ Parser::Parser(const std::vector<Token>& tokens, DiagnosticEngine& diags) : diag
         eof.kind = TokenKind::EndOfFile;
         if (!tokens.empty()) eof.loc = tokens.back().loc;
         toks_.push_back(eof);
+        afterBadToken_.push_back(bad ? 1 : 0);
     }
 }
 
@@ -126,12 +134,20 @@ bool Parser::reportAfterPrevious(std::string msg, bool panic) {
 }
 
 void Parser::fail(const Token& tok, std::string msg) {
-    reportAt(tok, std::move(msg), /*panic=*/true);
+    if (&tok == &current() && afterLexicalError()) {
+        tokensSinceError_ = 0;  // already explained by the lexer; just recover
+    } else {
+        reportAt(tok, std::move(msg), /*panic=*/true);
+    }
     throw SyntaxError{};
 }
 
 const Token& Parser::expect(TokenKind k, const std::string& context) {
     if (check(k)) return advance();
+    if (afterLexicalError()) {
+        tokensSinceError_ = 0;
+        throw SyntaxError{};
+    }
     std::string what = (k == TokenKind::Identifier) ? std::string("a name") : quoted(k);
     std::string msg = "expected " + what + " " + context + ", found " + describeToken(current());
     // For a missing delimiter the error is right after the previous token
@@ -150,6 +166,11 @@ const Token& Parser::expect(TokenKind k, const std::string& context) {
 void Parser::expectOrInsert(TokenKind k, const std::string& context) {
     if (match(k)) return;
     bool insertable = check(TokenKind::LBrace) || check(TokenKind::Semicolon) || check(TokenKind::RBrace) || atEnd();
+    if (afterLexicalError()) {
+        if (insertable) return;
+        tokensSinceError_ = 0;
+        throw SyntaxError{};
+    }
     reportAfterPrevious("expected " + quoted(k) + " " + context + ", found " + describeToken(current()),
                         /*panic=*/!insertable);
     if (!insertable) throw SyntaxError{};
@@ -159,13 +180,18 @@ void Parser::expectOrInsert(TokenKind k, const std::string& context) {
 // line (or is '}' / end of file), the ';' was most likely just forgotten.
 void Parser::expectSemicolon(const std::string& context) {
     if (match(TokenKind::Semicolon)) return;
+    bool insertable = atEnd() || check(TokenKind::RBrace) || current().loc.line > previous().loc.line;
+    if (afterLexicalError()) {  // e.g. the ';' was swallowed by an unterminated string
+        if (insertable) return;
+        tokensSinceError_ = 0;
+        throw SyntaxError{};
+    }
     std::string msg;
     if (previous().is(TokenKind::Identifier) && isTypeKeyword(current().kind)) {
         msg = "expected ':' between the name and the type of a declaration (B-Minor syntax is 'x: integer')";
     } else {
         msg = "expected ';' " + context + ", found " + describeToken(current());
     }
-    bool insertable = atEnd() || check(TokenKind::RBrace) || current().loc.line > previous().loc.line;
     reportAfterPrevious(std::move(msg), /*panic=*/!insertable);
     if (!insertable) throw SyntaxError{};
 }

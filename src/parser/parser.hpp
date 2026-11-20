@@ -111,7 +111,14 @@ private:
     ast::ExprPtr parsePostfix();
     ast::ExprPtr parsePrimary();
 
+    /// True when the token right before toks_[i] was flagged by the lexer
+    /// (an INVALID character that was dropped, or a malformed literal).
+    /// A syntax error at such a token is a side effect of the lexical error
+    /// that was already reported, so it is not reported again.
+    bool afterLexicalError() const { return afterBadToken_[pos_] != 0; }
+
     std::vector<Token> toks_;
+    std::vector<uint8_t> afterBadToken_;
     std::size_t pos_ = 0;
     DiagnosticEngine& diags_;
     std::size_t tokensSinceError_ = kQuietTokens;

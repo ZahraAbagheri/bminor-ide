@@ -120,6 +120,12 @@ void DiagnosticEngine::report(Severity sev, Phase phase, SourceLoc loc, uint32_t
     diags_.push_back(std::move(d));
 }
 
+void DiagnosticEngine::sortByLocation() {
+    std::stable_sort(diags_.begin(), diags_.end(), [](const Diagnostic& a, const Diagnostic& b) {
+        return a.loc.offset < b.loc.offset;
+    });
+}
+
 void DiagnosticEngine::addNote(SourceLoc loc, std::string message) {
     if (diags_.empty() || lastDropped_) return;
     diags_.back().notes.push_back({loc, std::move(message)});
