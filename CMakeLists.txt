@@ -26,5 +26,10 @@ add_library(bminor_core STATIC
   src/common/source.cpp
   src/common/diagnostics.cpp
   src/lexer/token.cpp
+  src/lexer/lexer.cpp
 )
 target_include_directories(bminor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Command-line tool
+add_executable(bminor src/main.cpp)
+target_link_libraries(bminor PRIVATE bminor_core)
