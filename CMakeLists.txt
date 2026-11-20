@@ -30,6 +30,9 @@ add_library(bminor_core STATIC
   src/ast/ast.cpp
   src/ast/ast_printer.cpp
   src/parser/parser.cpp
+  src/highlight/highlighter.cpp
+  src/highlight/ansi_renderer.cpp
+  src/highlight/html_renderer.cpp
 )
 target_include_directories(bminor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 

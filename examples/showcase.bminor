@@ -1,0 +1,58 @@
+/*
+ * showcase.bminor - touches every construct of B-Minor (Thain, Appendix B).
+ */
+
+// Global variables with constant initializers
+count: integer = 0;
+debug: boolean = false;
+greeting: string = "Hello, B-Minor!\n";
+newline: char = '\n';
+quote: char = '\'';
+primes: array [5] integer = {2, 3, 5, 7, 11};
+
+// Prototype of an external function (no body)
+puts: function void ( s: string );
+
+// Recursive function
+factorial: function integer ( n: integer ) = {
+    if ( n <= 1 ) return 1;
+    return n * factorial(n - 1);
+}
+
+// Array parameter; strings and arrays are passed by reference
+sum: function integer ( a: array [] integer, size: integer ) = {
+    total: integer = 0;
+    i: integer;
+    for ( i = 0; i < size; i++ ) {
+        total = total + a[i];
+    }
+    return total;
+}
+
+isEven: function boolean ( x: integer ) = {
+    return x % 2 == 0;
+}
+
+main: function integer () = {
+    puts(greeting);
+    print "5! = ", factorial(5), newline;
+    print "sum = ", sum(primes, 5), newline;
+
+    // Operators, from high to low precedence
+    x: integer = -2 ^ 2 * 3 + 10 / 4 - 7 % 3;
+    ok: boolean = !debug && (x >= 1 || x != 0) && isEven(x);
+
+    if ( ok ) {
+        count++;
+    } else if ( x < 0 ) {
+        count--;
+    } else
+        print "neither", newline;
+
+    // Dangling else binds to the nearest if
+    if ( x > 0 ) if ( x > 100 ) print "big"; else print "small";
+
+    for ( ;; ) {
+        return count;
+    }
+}

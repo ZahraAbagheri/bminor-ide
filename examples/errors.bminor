@@ -1,0 +1,27 @@
+/* errors.bminor - lexical and syntax errors; the tool reports all of them
+   and still highlights the whole file. */
+
+limit: integer = 100
+total: integer = 12abc;           // bad integer literal
+name: string = "never closed;
+letter: char = 'ab';
+
+average: function integer ( a: array [] integer, n integer ) = {
+    s: integer = 0;
+    i: integer;
+    for ( i = 0; i < n; i++ ) {
+        s = s + a[i] @ 2;
+    }
+    if ( n > 0 {
+        return s / n;
+    }
+    while ( s > limit ) s--;
+    else return 0;
+}
+
+main: function integer () = {
+    x: integer = 3 + * 4;
+    y integer = 5;
+    print average(x, 1), '\n';
+    return 0
+}
