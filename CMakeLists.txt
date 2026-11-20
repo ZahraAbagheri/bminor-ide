@@ -29,6 +29,7 @@ add_library(bminor_core STATIC
   src/lexer/lexer.cpp
   src/ast/ast.cpp
   src/ast/ast_printer.cpp
+  src/parser/parser.cpp
 )
 target_include_directories(bminor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
