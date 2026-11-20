@@ -23,32 +23,58 @@ const char* severityColor(Severity s) {
     return kBold;
 }
 
+// Byte index of the start of the given 1-based column in `line`.
+std::size_t byteOfColumn(std::string_view line, uint32_t column) {
+    std::size_t b = 0;
+    for (uint32_t col = 1; b < line.size() && col < column; ++col) {
+        ++b;
+        while (b < line.size() && isUtf8Continuation(static_cast<unsigned char>(line[b]))) ++b;
+    }
+    return b;
+}
+
+// Moves a byte index back to the start of its UTF-8 sequence.
+std::size_t alignBack(std::string_view line, std::size_t b) {
+    while (b > 0 && b < line.size() && isUtf8Continuation(static_cast<unsigned char>(line[b]))) --b;
+    return b;
+}
+
 // Prints "   12 | <line text>" and a caret line under [loc, loc+length).
+// Very long lines (minified or generated input) are cut to a window around
+// the caret so one diagnostic never prints kilobytes of text.
 void printSnippet(std::ostringstream& out, const SourceLoc& loc, uint32_t length, bool color) {
+    constexpr std::size_t kWindow = 100;
     if (!loc.file || !loc.valid()) return;
-    std::string_view line = loc.file->lineText(loc.line);
+    std::string_view full = loc.file->lineText(loc.line);
+    std::size_t caret = byteOfColumn(full, loc.column);
+
+    std::size_t ws = 0, we = full.size();
+    if (full.size() > kWindow) {
+        ws = alignBack(full, caret > kWindow / 2 ? caret - kWindow / 2 : 0);
+        we = alignBack(full, std::min(full.size(), ws + kWindow));
+    }
+    std::string_view line = full.substr(ws, we - ws);
+    const char* lead = ws > 0 ? "..." : "";
+    const char* tail = we < full.size() ? "..." : "";
+
     std::string gutter = std::to_string(loc.line);
     std::string pad(gutter.size(), ' ');
-    out << "  " << gutter << " | " << line << '\n';
-    out << "  " << pad << " | ";
+    out << "  " << gutter << " | " << lead << line << tail << '\n';
+    out << "  " << pad << " | " << (ws > 0 ? "   " : "");
 
-    // Walk to the caret column. Tabs are copied from the original line so the
-    // caret lines up in terminals; every other code point becomes one space.
-    std::size_t startByte = 0;
-    uint32_t col = 1;
-    while (startByte < line.size() && col < loc.column) {
-        out << (line[startByte] == '\t' ? '\t' : ' ');
-        ++startByte;
-        while (startByte < line.size() &&
-               isUtf8Continuation(static_cast<unsigned char>(line[startByte])))
-            ++startByte;
-        ++col;
+    // Walk to the caret. Tabs are copied from the original line so the caret
+    // lines up in terminals; every other code point becomes one space.
+    std::size_t rel = caret - ws;
+    for (std::size_t b = 0; b < rel && b < line.size(); ++b) {
+        unsigned char c = static_cast<unsigned char>(line[b]);
+        if (isUtf8Continuation(c)) continue;
+        out << (c == '\t' ? '\t' : ' ');
     }
-    // Underline `length` bytes, clipped to the end of this line
+    // Underline `length` bytes, clipped to the visible part of this line
     // (a multi-line token such as a block comment is underlined on its first line only).
-    std::size_t avail = line.size() - startByte;
+    std::size_t avail = rel < line.size() ? line.size() - rel : 0;
     std::size_t bytes = std::min<std::size_t>(length, avail);
-    uint32_t width = std::max<uint32_t>(1, countCodePoints(line.substr(startByte, bytes)));
+    uint32_t width = std::max<uint32_t>(1, countCodePoints(line.substr(std::min(rel, line.size()), bytes)));
     if (color) out << kGreen;
     out << '^';
     for (uint32_t i = 1; i < width; ++i) out << '~';
