@@ -39,3 +39,32 @@ target_include_directories(bminor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 # Command-line tool
 add_executable(bminor src/main.cpp)
 target_link_libraries(bminor PRIVATE bminor_core)
+
+# ---------------------------------------------------------------------------
+# Tests:  cmake --build build && ctest --test-dir build --output-on-failure
+# ---------------------------------------------------------------------------
+option(BMINOR_BUILD_TESTS "Build the unit and golden tests" ON)
+if(BMINOR_BUILD_TESTS)
+  enable_testing()
+  add_executable(bminor_tests
+    tests/test_main.cpp
+    tests/test_lexer.cpp
+    tests/test_parser.cpp
+    tests/test_highlighter.cpp
+    tests/test_robustness.cpp
+  )
+  target_link_libraries(bminor_tests PRIVATE bminor_core)
+  add_test(NAME unit_tests COMMAND bminor_tests)
+
+  # Golden tests: tests/golden/NAME.bminor plus expected NAME.tokens / .ast / .diag / .highlight.
+  # Regenerate after an intended output change (and review the diff!):
+  #   cmake -DBMINOR=build/bminor -DDIR=tests/golden -DCASE=NAME -DUPDATE=1 -P tests/golden.cmake
+  file(GLOB golden_cases CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/*.bminor)
+  foreach(case_file IN LISTS golden_cases)
+    get_filename_component(case_name ${case_file} NAME_WE)
+    add_test(NAME golden_${case_name}
+             COMMAND ${CMAKE_COMMAND} -DBMINOR=$<TARGET_FILE:bminor>
+                     -DDIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/golden -DCASE=${case_name}
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden.cmake)
+  endforeach()
+endif()
