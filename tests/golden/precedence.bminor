@@ -1,0 +1,7 @@
+// Operator precedence and associativity (Thain, Appendix B).
+a: integer = 1 + 2 * 3 - 4 / 2 % 3;
+b: integer = 2 ^ 3 ^ 2;
+c: integer = -x ^ 2;
+d: boolean = !p && q || r && s;
+e: boolean = a + 1 <= b * 2 == true;
+f: integer = g(h(1), k[2][3])++;

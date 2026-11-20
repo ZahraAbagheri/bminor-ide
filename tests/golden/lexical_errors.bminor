@@ -1,0 +1,8 @@
+x: integer = 5 @ 3;
+n: integer = 12abc + 99999999999999999999;
+s: string = "never closed;
+c: char = 'ab';
+d: char = '';
+ok: boolean = a & b;
+t: string = "tab\there";
+/* never closed

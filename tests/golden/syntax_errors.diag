@@ -1,0 +1,49 @@
+syntax_errors.bminor:1:21: error: [syntax] expected ';' after the declaration of 'limit', found identifier 'y'
+  1 | limit: integer = 100
+    |                     ^
+syntax_errors.bminor:2:2: error: [syntax] expected ':' after 'y' in its declaration, found 'integer'
+  2 | y integer = 6;
+    |  ^
+syntax_errors.bminor:3:1: error: [syntax] statements are only allowed inside a function body; expected a declaration, found 'print'
+  3 | print y;
+    | ^~~~~
+syntax_errors.bminor:5:46: error: [syntax] expected ':' after parameter 'n', found 'integer'
+  5 | avg: function integer (a: array [] integer, n integer) = {
+    |                                              ^
+syntax_errors.bminor:6:22: error: [syntax] expected an expression, found '*'
+  6 |     z: integer = 3 + * 4;
+    |                      ^
+syntax_errors.bminor:7:14: error: [syntax] expected ')' after the if condition, found '{'
+  7 |     if (n > 0 {
+    |              ^
+syntax_errors.bminor:10:5: error: [syntax] B-Minor has no while loop ('while' is only reserved); write 'for( ; condition ; )' instead
+  10 |     while (z > 0) z--;
+     |     ^~~~~
+syntax_errors.bminor:11:32: error: [syntax] expected '}' to close the initializer list, found integer literal 2
+  11 |     arr: array [3] integer = {1 2, 3};
+     |                                ^
+syntax_errors.bminor:12:5: error: [syntax] 'else' without a matching 'if'
+  12 |     else z = 1;
+     |     ^~~~
+syntax_errors.bminor:13:5: error: [syntax] the left side of '=' must be a variable or an array element
+  13 |     3 = z;
+     |     ^
+syntax_errors.bminor:14:5: error: [syntax] expected a statement, found '++' (B-Minor only has postfix ++, e.g. 'x++')
+  14 |     ++z;
+     |     ^~
+syntax_errors.bminor:15:27: error: [syntax] expected ')' to close the parenthesized expression, found ';'
+  15 |     w: integer = (((1 + 2);
+     |                           ^
+syntax_errors.bminor:16:13: error: [syntax] expected ';' after the return statement, found '}'
+  16 |     return 0
+     |             ^
+syntax_errors.bminor:18:1: error: [syntax] expected a declaration ('name: type ...'), found '}'
+  18 | }
+     | ^
+syntax_errors.bminor:21:1: error: [syntax] expected '}' to close the block, found end of file
+  21 | 
+     | ^
+syntax_errors.bminor:19:23: note: the block was opened here
+  19 | g: function void () = {
+     |                       ^
+15 error(s), 0 warning(s)

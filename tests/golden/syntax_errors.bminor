@@ -1,0 +1,20 @@
+limit: integer = 100
+y integer = 6;
+print y;
+
+avg: function integer (a: array [] integer, n integer) = {
+    z: integer = 3 + * 4;
+    if (n > 0 {
+        return z / n;
+    }
+    while (z > 0) z--;
+    arr: array [3] integer = {1 2, 3};
+    else z = 1;
+    3 = z;
+    ++z;
+    w: integer = (((1 + 2);
+    return 0
+}
+}
+g: function void () = {
+    print "unclosed";

@@ -1,0 +1,3 @@
+# Expected outputs of the golden tests must be compared byte for byte.
+tests/golden/* -text
+*.bminor text eol=lf

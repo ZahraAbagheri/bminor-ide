@@ -1,0 +1,116 @@
+LOC       CATEGORY    KIND           LEXEME
+1:1       IDENT       IDENT          limit
+1:6       DELIMITER   COLON          :
+1:8       KEYWORD     KW_INTEGER     integer
+1:16      OPERATOR    ASSIGN         =
+1:18      INT_LIT     INT_LIT        100    value=100
+2:1       IDENT       IDENT          y
+2:3       KEYWORD     KW_INTEGER     integer
+2:11      OPERATOR    ASSIGN         =
+2:13      INT_LIT     INT_LIT        6    value=6
+2:14      DELIMITER   SEMICOLON      ;
+3:1       KEYWORD     KW_PRINT       print
+3:7       IDENT       IDENT          y
+3:8       DELIMITER   SEMICOLON      ;
+5:1       IDENT       IDENT          avg
+5:4       DELIMITER   COLON          :
+5:6       KEYWORD     KW_FUNCTION    function
+5:15      KEYWORD     KW_INTEGER     integer
+5:23      DELIMITER   LPAREN         (
+5:24      IDENT       IDENT          a
+5:25      DELIMITER   COLON          :
+5:27      KEYWORD     KW_ARRAY       array
+5:33      DELIMITER   LBRACKET       [
+5:34      DELIMITER   RBRACKET       ]
+5:36      KEYWORD     KW_INTEGER     integer
+5:43      DELIMITER   COMMA          ,
+5:45      IDENT       IDENT          n
+5:47      KEYWORD     KW_INTEGER     integer
+5:54      DELIMITER   RPAREN         )
+5:56      OPERATOR    ASSIGN         =
+5:58      DELIMITER   LBRACE         {
+6:5       IDENT       IDENT          z
+6:6       DELIMITER   COLON          :
+6:8       KEYWORD     KW_INTEGER     integer
+6:16      OPERATOR    ASSIGN         =
+6:18      INT_LIT     INT_LIT        3    value=3
+6:20      OPERATOR    PLUS           +
+6:22      OPERATOR    STAR           *
+6:24      INT_LIT     INT_LIT        4    value=4
+6:25      DELIMITER   SEMICOLON      ;
+7:5       KEYWORD     KW_IF          if
+7:8       DELIMITER   LPAREN         (
+7:9       IDENT       IDENT          n
+7:11      OPERATOR    GT             >
+7:13      INT_LIT     INT_LIT        0    value=0
+7:15      DELIMITER   LBRACE         {
+8:9       KEYWORD     KW_RETURN      return
+8:16      IDENT       IDENT          z
+8:18      OPERATOR    SLASH          /
+8:20      IDENT       IDENT          n
+8:21      DELIMITER   SEMICOLON      ;
+9:5       DELIMITER   RBRACE         }
+10:5      KEYWORD     KW_WHILE       while
+10:11     DELIMITER   LPAREN         (
+10:12     IDENT       IDENT          z
+10:14     OPERATOR    GT             >
+10:16     INT_LIT     INT_LIT        0    value=0
+10:17     DELIMITER   RPAREN         )
+10:19     IDENT       IDENT          z
+10:20     OPERATOR    DEC            --
+10:22     DELIMITER   SEMICOLON      ;
+11:5      IDENT       IDENT          arr
+11:8      DELIMITER   COLON          :
+11:10     KEYWORD     KW_ARRAY       array
+11:16     DELIMITER   LBRACKET       [
+11:17     INT_LIT     INT_LIT        3    value=3
+11:18     DELIMITER   RBRACKET       ]
+11:20     KEYWORD     KW_INTEGER     integer
+11:28     OPERATOR    ASSIGN         =
+11:30     DELIMITER   LBRACE         {
+11:31     INT_LIT     INT_LIT        1    value=1
+11:33     INT_LIT     INT_LIT        2    value=2
+11:34     DELIMITER   COMMA          ,
+11:36     INT_LIT     INT_LIT        3    value=3
+11:37     DELIMITER   RBRACE         }
+11:38     DELIMITER   SEMICOLON      ;
+12:5      KEYWORD     KW_ELSE        else
+12:10     IDENT       IDENT          z
+12:12     OPERATOR    ASSIGN         =
+12:14     INT_LIT     INT_LIT        1    value=1
+12:15     DELIMITER   SEMICOLON      ;
+13:5      INT_LIT     INT_LIT        3    value=3
+13:7      OPERATOR    ASSIGN         =
+13:9      IDENT       IDENT          z
+13:10     DELIMITER   SEMICOLON      ;
+14:5      OPERATOR    INC            ++
+14:7      IDENT       IDENT          z
+14:8      DELIMITER   SEMICOLON      ;
+15:5      IDENT       IDENT          w
+15:6      DELIMITER   COLON          :
+15:8      KEYWORD     KW_INTEGER     integer
+15:16     OPERATOR    ASSIGN         =
+15:18     DELIMITER   LPAREN         (
+15:19     DELIMITER   LPAREN         (
+15:20     DELIMITER   LPAREN         (
+15:21     INT_LIT     INT_LIT        1    value=1
+15:23     OPERATOR    PLUS           +
+15:25     INT_LIT     INT_LIT        2    value=2
+15:26     DELIMITER   RPAREN         )
+15:27     DELIMITER   SEMICOLON      ;
+16:5      KEYWORD     KW_RETURN      return
+16:12     INT_LIT     INT_LIT        0    value=0
+17:1      DELIMITER   RBRACE         }
+18:1      DELIMITER   RBRACE         }
+19:1      IDENT       IDENT          g
+19:2      DELIMITER   COLON          :
+19:4      KEYWORD     KW_FUNCTION    function
+19:13     KEYWORD     KW_VOID        void
+19:18     DELIMITER   LPAREN         (
+19:19     DELIMITER   RPAREN         )
+19:21     OPERATOR    ASSIGN         =
+19:23     DELIMITER   LBRACE         {
+20:5      KEYWORD     KW_PRINT       print
+20:11     STRING_LIT  STRING_LIT     "unclosed"    value="unclosed"
+20:21     DELIMITER   SEMICOLON      ;
+21:1      EOF         EOF            

@@ -1,0 +1,50 @@
+LOC       CATEGORY    KIND           LEXEME
+1:1       IDENT       IDENT          x
+1:2       DELIMITER   COLON          :
+1:4       KEYWORD     KW_INTEGER     integer
+1:12      OPERATOR    ASSIGN         =
+1:14      INT_LIT     INT_LIT        5    value=5
+1:16      INVALID     INVALID        @    <error>
+1:18      INT_LIT     INT_LIT        3    value=3
+1:19      DELIMITER   SEMICOLON      ;
+2:1       IDENT       IDENT          n
+2:2       DELIMITER   COLON          :
+2:4       KEYWORD     KW_INTEGER     integer
+2:12      OPERATOR    ASSIGN         =
+2:14      INT_LIT     INT_LIT        12abc    <error>
+2:20      OPERATOR    PLUS           +
+2:22      INT_LIT     INT_LIT        99999999999999999999    <error>
+2:42      DELIMITER   SEMICOLON      ;
+3:1       IDENT       IDENT          s
+3:2       DELIMITER   COLON          :
+3:4       KEYWORD     KW_STRING      string
+3:11      OPERATOR    ASSIGN         =
+3:13      STRING_LIT  STRING_LIT     "never closed;    <error>
+4:1       IDENT       IDENT          c
+4:2       DELIMITER   COLON          :
+4:4       KEYWORD     KW_CHAR        char
+4:9       OPERATOR    ASSIGN         =
+4:11      CHAR_LIT    CHAR_LIT       'ab'    <error>
+4:15      DELIMITER   SEMICOLON      ;
+5:1       IDENT       IDENT          d
+5:2       DELIMITER   COLON          :
+5:4       KEYWORD     KW_CHAR        char
+5:9       OPERATOR    ASSIGN         =
+5:11      CHAR_LIT    CHAR_LIT       ''    <error>
+5:13      DELIMITER   SEMICOLON      ;
+6:1       IDENT       IDENT          ok
+6:3       DELIMITER   COLON          :
+6:5       KEYWORD     KW_BOOLEAN     boolean
+6:13      OPERATOR    ASSIGN         =
+6:15      IDENT       IDENT          a
+6:17      INVALID     INVALID        &    <error>
+6:19      IDENT       IDENT          b
+6:20      DELIMITER   SEMICOLON      ;
+7:1       IDENT       IDENT          t
+7:2       DELIMITER   COLON          :
+7:4       KEYWORD     KW_STRING      string
+7:11      OPERATOR    ASSIGN         =
+7:13      STRING_LIT  STRING_LIT     "tab\there"    value="tabthere"
+7:24      DELIMITER   SEMICOLON      ;
+8:1       COMMENT     BLOCK_COMMENT  /* never closed\n    <error>
+9:1       EOF         EOF            

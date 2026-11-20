@@ -1,0 +1,135 @@
+LOC       CATEGORY    KIND           LEXEME
+1:1       COMMENT     BLOCK_COMMENT  /* Computes factorials recursively an...
+3:1       IDENT       IDENT          factorial
+3:10      DELIMITER   COLON          :
+3:12      KEYWORD     KW_FUNCTION    function
+3:21      KEYWORD     KW_INTEGER     integer
+3:29      DELIMITER   LPAREN         (
+3:31      IDENT       IDENT          n
+3:32      DELIMITER   COLON          :
+3:34      KEYWORD     KW_INTEGER     integer
+3:42      DELIMITER   RPAREN         )
+3:44      OPERATOR    ASSIGN         =
+3:46      DELIMITER   LBRACE         {
+4:5       KEYWORD     KW_IF          if
+4:8       DELIMITER   LPAREN         (
+4:10      IDENT       IDENT          n
+4:12      OPERATOR    LE             <=
+4:15      INT_LIT     INT_LIT        1    value=1
+4:17      DELIMITER   RPAREN         )
+4:19      DELIMITER   LBRACE         {
+5:9       KEYWORD     KW_RETURN      return
+5:16      INT_LIT     INT_LIT        1    value=1
+5:17      DELIMITER   SEMICOLON      ;
+6:5       DELIMITER   RBRACE         }
+6:7       KEYWORD     KW_ELSE        else
+6:12      DELIMITER   LBRACE         {
+7:9       KEYWORD     KW_RETURN      return
+7:16      IDENT       IDENT          n
+7:18      OPERATOR    STAR           *
+7:20      IDENT       IDENT          factorial
+7:29      DELIMITER   LPAREN         (
+7:30      IDENT       IDENT          n
+7:32      OPERATOR    MINUS          -
+7:34      INT_LIT     INT_LIT        1    value=1
+7:35      DELIMITER   RPAREN         )
+7:36      DELIMITER   SEMICOLON      ;
+8:5       DELIMITER   RBRACE         }
+9:1       DELIMITER   RBRACE         }
+11:1      IDENT       IDENT          factorialLoop
+11:14     DELIMITER   COLON          :
+11:16     KEYWORD     KW_FUNCTION    function
+11:25     KEYWORD     KW_INTEGER     integer
+11:33     DELIMITER   LPAREN         (
+11:35     IDENT       IDENT          n
+11:36     DELIMITER   COLON          :
+11:38     KEYWORD     KW_INTEGER     integer
+11:46     DELIMITER   RPAREN         )
+11:48     OPERATOR    ASSIGN         =
+11:50     DELIMITER   LBRACE         {
+12:5      IDENT       IDENT          result
+12:11     DELIMITER   COLON          :
+12:13     KEYWORD     KW_INTEGER     integer
+12:21     OPERATOR    ASSIGN         =
+12:23     INT_LIT     INT_LIT        1    value=1
+12:24     DELIMITER   SEMICOLON      ;
+13:5      IDENT       IDENT          i
+13:6      DELIMITER   COLON          :
+13:8      KEYWORD     KW_INTEGER     integer
+13:15     DELIMITER   SEMICOLON      ;
+14:5      KEYWORD     KW_FOR         for
+14:9      DELIMITER   LPAREN         (
+14:11     IDENT       IDENT          i
+14:13     OPERATOR    ASSIGN         =
+14:15     INT_LIT     INT_LIT        2    value=2
+14:16     DELIMITER   SEMICOLON      ;
+14:18     IDENT       IDENT          i
+14:20     OPERATOR    LE             <=
+14:23     IDENT       IDENT          n
+14:24     DELIMITER   SEMICOLON      ;
+14:26     IDENT       IDENT          i
+14:27     OPERATOR    INC            ++
+14:30     DELIMITER   RPAREN         )
+14:32     DELIMITER   LBRACE         {
+15:9      IDENT       IDENT          result
+15:16     OPERATOR    ASSIGN         =
+15:18     IDENT       IDENT          result
+15:25     OPERATOR    STAR           *
+15:27     IDENT       IDENT          i
+15:28     DELIMITER   SEMICOLON      ;
+16:5      DELIMITER   RBRACE         }
+17:5      KEYWORD     KW_RETURN      return
+17:12     IDENT       IDENT          result
+17:18     DELIMITER   SEMICOLON      ;
+18:1      DELIMITER   RBRACE         }
+20:1      IDENT       IDENT          main
+20:5      DELIMITER   COLON          :
+20:7      KEYWORD     KW_FUNCTION    function
+20:16     KEYWORD     KW_INTEGER     integer
+20:24     DELIMITER   LPAREN         (
+20:25     DELIMITER   RPAREN         )
+20:27     OPERATOR    ASSIGN         =
+20:29     DELIMITER   LBRACE         {
+21:5      IDENT       IDENT          i
+21:6      DELIMITER   COLON          :
+21:8      KEYWORD     KW_INTEGER     integer
+21:15     DELIMITER   SEMICOLON      ;
+22:5      KEYWORD     KW_FOR         for
+22:9      DELIMITER   LPAREN         (
+22:11     IDENT       IDENT          i
+22:13     OPERATOR    ASSIGN         =
+22:15     INT_LIT     INT_LIT        0    value=0
+22:16     DELIMITER   SEMICOLON      ;
+22:18     IDENT       IDENT          i
+22:20     OPERATOR    LE             <=
+22:23     INT_LIT     INT_LIT        10    value=10
+22:25     DELIMITER   SEMICOLON      ;
+22:27     IDENT       IDENT          i
+22:28     OPERATOR    INC            ++
+22:31     DELIMITER   RPAREN         )
+22:33     DELIMITER   LBRACE         {
+23:9      KEYWORD     KW_PRINT       print
+23:15     IDENT       IDENT          i
+23:16     DELIMITER   COMMA          ,
+23:18     STRING_LIT  STRING_LIT     "! = "    value="! = "
+23:24     DELIMITER   COMMA          ,
+23:26     IDENT       IDENT          factorial
+23:35     DELIMITER   LPAREN         (
+23:36     IDENT       IDENT          i
+23:37     DELIMITER   RPAREN         )
+23:38     DELIMITER   COMMA          ,
+23:40     STRING_LIT  STRING_LIT     " = "    value=" = "
+23:45     DELIMITER   COMMA          ,
+23:47     IDENT       IDENT          factorialLoop
+23:60     DELIMITER   LPAREN         (
+23:61     IDENT       IDENT          i
+23:62     DELIMITER   RPAREN         )
+23:63     DELIMITER   COMMA          ,
+23:65     CHAR_LIT    CHAR_LIT       '\n'    value=10
+23:69     DELIMITER   SEMICOLON      ;
+24:5      DELIMITER   RBRACE         }
+25:5      KEYWORD     KW_RETURN      return
+25:12     INT_LIT     INT_LIT        0    value=0
+25:13     DELIMITER   SEMICOLON      ;
+26:1      DELIMITER   RBRACE         }
+27:1      EOF         EOF            

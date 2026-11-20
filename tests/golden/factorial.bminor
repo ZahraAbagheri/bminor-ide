@@ -1,0 +1,26 @@
+/* Computes factorials recursively and iteratively. */
+
+factorial: function integer ( n: integer ) = {
+    if ( n <= 1 ) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+factorialLoop: function integer ( n: integer ) = {
+    result: integer = 1;
+    i: integer;
+    for ( i = 2; i <= n; i++ ) {
+        result = result * i;
+    }
+    return result;
+}
+
+main: function integer () = {
+    i: integer;
+    for ( i = 0; i <= 10; i++ ) {
+        print i, "! = ", factorial(i), " = ", factorialLoop(i), '\n';
+    }
+    return 0;
+}

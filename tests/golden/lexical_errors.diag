@@ -1,0 +1,28 @@
+lexical_errors.bminor:1:16: error: [lexical] unexpected character '@'
+  1 | x: integer = 5 @ 3;
+    |                ^
+lexical_errors.bminor:2:14: error: [lexical] invalid integer literal '12abc' (identifiers cannot start with a digit)
+  2 | n: integer = 12abc + 99999999999999999999;
+    |              ^~~~~
+lexical_errors.bminor:2:22: error: [lexical] integer literal '99999999999999999999' does not fit in a 64-bit signed integer
+  2 | n: integer = 12abc + 99999999999999999999;
+    |                      ^~~~~~~~~~~~~~~~~~~~
+lexical_errors.bminor:3:13: error: [lexical] unterminated string literal (strings cannot span lines)
+  3 | s: string = "never closed;
+    |             ^~~~~~~~~~~~~~
+lexical_errors.bminor:4:11: error: [lexical] character literal must contain exactly one character (use a string for more)
+  4 | c: char = 'ab';
+    |           ^~~~
+lexical_errors.bminor:5:11: error: [lexical] empty character literal
+  5 | d: char = '';
+    |           ^~
+lexical_errors.bminor:6:17: error: [lexical] unexpected character '&'; B-Minor has no bitwise '&'; did you mean '&&'?
+  6 | ok: boolean = a & b;
+    |                 ^
+lexical_errors.bminor:7:17: warning: [lexical] escape '\t' is just the letter 't' in B-Minor (only \n and \0 are special)
+  7 | t: string = "tab\there";
+    |                 ^~
+lexical_errors.bminor:8:1: error: [lexical] unterminated block comment (missing '*/')
+  8 | /* never closed
+    | ^~
+8 error(s), 1 warning(s)

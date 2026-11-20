@@ -1,0 +1,15 @@
+x: integer;
+y: integer = 123;
+b: boolean = false;
+c: char = '\n';
+s: string = "hello bminor\n";
+a: array [5] integer = {1, 2, 3, 4, 5};
+m: array [2] array [2] boolean = {{true, false}, {false, true}};
+printf: function void ( s: string );
+square: function integer ( x: integer ) = {
+    return x^2;
+}
+total: function integer ( v: array [] integer, n: integer ) = {
+    sum: integer = 0;
+    return sum;
+}

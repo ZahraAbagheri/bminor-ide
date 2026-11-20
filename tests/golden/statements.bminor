@@ -1,0 +1,15 @@
+main: function integer () = {
+    i: integer;
+    for ( i = 0; i < 3; i++ ) print i, " ";
+    for ( ; ; ) { return 0; }
+    if ( i == 3 ) {
+        print "three\n";
+    } else if ( i > 3 )
+        print "more\n";
+    else
+        print "less\n";
+    if ( i > 0 ) if ( i > 1 ) i = 1; else i = 2;
+    { nested: char = 'n'; print nested; }
+    print;
+    return;
+}

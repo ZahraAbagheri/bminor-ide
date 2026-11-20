@@ -1,0 +1,86 @@
+LOC       CATEGORY    KIND           LEXEME
+1:1       COMMENT     LINE_COMMENT   // Operator precedence and associativ...
+2:1       IDENT       IDENT          a
+2:2       DELIMITER   COLON          :
+2:4       KEYWORD     KW_INTEGER     integer
+2:12      OPERATOR    ASSIGN         =
+2:14      INT_LIT     INT_LIT        1    value=1
+2:16      OPERATOR    PLUS           +
+2:18      INT_LIT     INT_LIT        2    value=2
+2:20      OPERATOR    STAR           *
+2:22      INT_LIT     INT_LIT        3    value=3
+2:24      OPERATOR    MINUS          -
+2:26      INT_LIT     INT_LIT        4    value=4
+2:28      OPERATOR    SLASH          /
+2:30      INT_LIT     INT_LIT        2    value=2
+2:32      OPERATOR    PERCENT        %
+2:34      INT_LIT     INT_LIT        3    value=3
+2:35      DELIMITER   SEMICOLON      ;
+3:1       IDENT       IDENT          b
+3:2       DELIMITER   COLON          :
+3:4       KEYWORD     KW_INTEGER     integer
+3:12      OPERATOR    ASSIGN         =
+3:14      INT_LIT     INT_LIT        2    value=2
+3:16      OPERATOR    CARET          ^
+3:18      INT_LIT     INT_LIT        3    value=3
+3:20      OPERATOR    CARET          ^
+3:22      INT_LIT     INT_LIT        2    value=2
+3:23      DELIMITER   SEMICOLON      ;
+4:1       IDENT       IDENT          c
+4:2       DELIMITER   COLON          :
+4:4       KEYWORD     KW_INTEGER     integer
+4:12      OPERATOR    ASSIGN         =
+4:14      OPERATOR    MINUS          -
+4:15      IDENT       IDENT          x
+4:17      OPERATOR    CARET          ^
+4:19      INT_LIT     INT_LIT        2    value=2
+4:20      DELIMITER   SEMICOLON      ;
+5:1       IDENT       IDENT          d
+5:2       DELIMITER   COLON          :
+5:4       KEYWORD     KW_BOOLEAN     boolean
+5:12      OPERATOR    ASSIGN         =
+5:14      OPERATOR    NOT            !
+5:15      IDENT       IDENT          p
+5:17      OPERATOR    AND            &&
+5:20      IDENT       IDENT          q
+5:22      OPERATOR    OR             ||
+5:25      IDENT       IDENT          r
+5:27      OPERATOR    AND            &&
+5:30      IDENT       IDENT          s
+5:31      DELIMITER   SEMICOLON      ;
+6:1       IDENT       IDENT          e
+6:2       DELIMITER   COLON          :
+6:4       KEYWORD     KW_BOOLEAN     boolean
+6:12      OPERATOR    ASSIGN         =
+6:14      IDENT       IDENT          a
+6:16      OPERATOR    PLUS           +
+6:18      INT_LIT     INT_LIT        1    value=1
+6:20      OPERATOR    LE             <=
+6:23      IDENT       IDENT          b
+6:25      OPERATOR    STAR           *
+6:27      INT_LIT     INT_LIT        2    value=2
+6:29      OPERATOR    EQ             ==
+6:32      BOOL_LIT    KW_TRUE        true
+6:36      DELIMITER   SEMICOLON      ;
+7:1       IDENT       IDENT          f
+7:2       DELIMITER   COLON          :
+7:4       KEYWORD     KW_INTEGER     integer
+7:12      OPERATOR    ASSIGN         =
+7:14      IDENT       IDENT          g
+7:15      DELIMITER   LPAREN         (
+7:16      IDENT       IDENT          h
+7:17      DELIMITER   LPAREN         (
+7:18      INT_LIT     INT_LIT        1    value=1
+7:19      DELIMITER   RPAREN         )
+7:20      DELIMITER   COMMA          ,
+7:22      IDENT       IDENT          k
+7:23      DELIMITER   LBRACKET       [
+7:24      INT_LIT     INT_LIT        2    value=2
+7:25      DELIMITER   RBRACKET       ]
+7:26      DELIMITER   LBRACKET       [
+7:27      INT_LIT     INT_LIT        3    value=3
+7:28      DELIMITER   RBRACKET       ]
+7:29      DELIMITER   RPAREN         )
+7:30      OPERATOR    INC            ++
+7:32      DELIMITER   SEMICOLON      ;
+8:1       EOF         EOF            

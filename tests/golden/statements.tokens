@@ -1,0 +1,104 @@
+LOC       CATEGORY    KIND           LEXEME
+1:1       IDENT       IDENT          main
+1:5       DELIMITER   COLON          :
+1:7       KEYWORD     KW_FUNCTION    function
+1:16      KEYWORD     KW_INTEGER     integer
+1:24      DELIMITER   LPAREN         (
+1:25      DELIMITER   RPAREN         )
+1:27      OPERATOR    ASSIGN         =
+1:29      DELIMITER   LBRACE         {
+2:5       IDENT       IDENT          i
+2:6       DELIMITER   COLON          :
+2:8       KEYWORD     KW_INTEGER     integer
+2:15      DELIMITER   SEMICOLON      ;
+3:5       KEYWORD     KW_FOR         for
+3:9       DELIMITER   LPAREN         (
+3:11      IDENT       IDENT          i
+3:13      OPERATOR    ASSIGN         =
+3:15      INT_LIT     INT_LIT        0    value=0
+3:16      DELIMITER   SEMICOLON      ;
+3:18      IDENT       IDENT          i
+3:20      OPERATOR    LT             <
+3:22      INT_LIT     INT_LIT        3    value=3
+3:23      DELIMITER   SEMICOLON      ;
+3:25      IDENT       IDENT          i
+3:26      OPERATOR    INC            ++
+3:29      DELIMITER   RPAREN         )
+3:31      KEYWORD     KW_PRINT       print
+3:37      IDENT       IDENT          i
+3:38      DELIMITER   COMMA          ,
+3:40      STRING_LIT  STRING_LIT     " "    value=" "
+3:43      DELIMITER   SEMICOLON      ;
+4:5       KEYWORD     KW_FOR         for
+4:9       DELIMITER   LPAREN         (
+4:11      DELIMITER   SEMICOLON      ;
+4:13      DELIMITER   SEMICOLON      ;
+4:15      DELIMITER   RPAREN         )
+4:17      DELIMITER   LBRACE         {
+4:19      KEYWORD     KW_RETURN      return
+4:26      INT_LIT     INT_LIT        0    value=0
+4:27      DELIMITER   SEMICOLON      ;
+4:29      DELIMITER   RBRACE         }
+5:5       KEYWORD     KW_IF          if
+5:8       DELIMITER   LPAREN         (
+5:10      IDENT       IDENT          i
+5:12      OPERATOR    EQ             ==
+5:15      INT_LIT     INT_LIT        3    value=3
+5:17      DELIMITER   RPAREN         )
+5:19      DELIMITER   LBRACE         {
+6:9       KEYWORD     KW_PRINT       print
+6:15      STRING_LIT  STRING_LIT     "three\n"    value="three\n"
+6:24      DELIMITER   SEMICOLON      ;
+7:5       DELIMITER   RBRACE         }
+7:7       KEYWORD     KW_ELSE        else
+7:12      KEYWORD     KW_IF          if
+7:15      DELIMITER   LPAREN         (
+7:17      IDENT       IDENT          i
+7:19      OPERATOR    GT             >
+7:21      INT_LIT     INT_LIT        3    value=3
+7:23      DELIMITER   RPAREN         )
+8:9       KEYWORD     KW_PRINT       print
+8:15      STRING_LIT  STRING_LIT     "more\n"    value="more\n"
+8:23      DELIMITER   SEMICOLON      ;
+9:5       KEYWORD     KW_ELSE        else
+10:9      KEYWORD     KW_PRINT       print
+10:15     STRING_LIT  STRING_LIT     "less\n"    value="less\n"
+10:23     DELIMITER   SEMICOLON      ;
+11:5      KEYWORD     KW_IF          if
+11:8      DELIMITER   LPAREN         (
+11:10     IDENT       IDENT          i
+11:12     OPERATOR    GT             >
+11:14     INT_LIT     INT_LIT        0    value=0
+11:16     DELIMITER   RPAREN         )
+11:18     KEYWORD     KW_IF          if
+11:21     DELIMITER   LPAREN         (
+11:23     IDENT       IDENT          i
+11:25     OPERATOR    GT             >
+11:27     INT_LIT     INT_LIT        1    value=1
+11:29     DELIMITER   RPAREN         )
+11:31     IDENT       IDENT          i
+11:33     OPERATOR    ASSIGN         =
+11:35     INT_LIT     INT_LIT        1    value=1
+11:36     DELIMITER   SEMICOLON      ;
+11:38     KEYWORD     KW_ELSE        else
+11:43     IDENT       IDENT          i
+11:45     OPERATOR    ASSIGN         =
+11:47     INT_LIT     INT_LIT        2    value=2
+11:48     DELIMITER   SEMICOLON      ;
+12:5      DELIMITER   LBRACE         {
+12:7      IDENT       IDENT          nested
+12:13     DELIMITER   COLON          :
+12:15     KEYWORD     KW_CHAR        char
+12:20     OPERATOR    ASSIGN         =
+12:22     CHAR_LIT    CHAR_LIT       'n'    value=110
+12:25     DELIMITER   SEMICOLON      ;
+12:27     KEYWORD     KW_PRINT       print
+12:33     IDENT       IDENT          nested
+12:39     DELIMITER   SEMICOLON      ;
+12:41     DELIMITER   RBRACE         }
+13:5      KEYWORD     KW_PRINT       print
+13:10     DELIMITER   SEMICOLON      ;
+14:5      KEYWORD     KW_RETURN      return
+14:11     DELIMITER   SEMICOLON      ;
+15:1      DELIMITER   RBRACE         }
+16:1      EOF         EOF            
