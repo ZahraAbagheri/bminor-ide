@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="bminor-ide">
+<title>errors.bminor &#8211; B-Minor</title>
+<style>
+:root {
+  --bg: #1e1f22; --panel: #2b2d31; --fg: #dcdfe4; --muted: #8b9098; --border: #3a3d43;
+  --kw: #5ea1ff; --type: #3cc8c8; --var: #dcdfe4; --fn: #f2c94c; --num: #ff9f43;
+  --str: #9ccc65; --op: #c8ccd2; --punc: #9aa0a8; --cmt: #7c828c; --err: #ff5c5c; --warn: #f0b429;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg);
+       font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+header h1 { font-size: 16px; margin: 0; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+header .meta { color: var(--muted); font-size: 13px; }
+.badge { padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--panel); border: 1px solid var(--border); }
+.badge.bad { color: var(--err); border-color: var(--err); }
+.badge.ok { color: var(--str); border-color: var(--str); }
+pre.bminor { margin: 0; padding: 12px 0; background: var(--panel); border: 1px solid var(--border);
+             border-radius: 8px; overflow-x: auto; counter-reset: line;
+             font: 13.5px/1.55 ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace; tab-size: 4; }
+pre.bminor code { font: inherit; }
+.line { display: block; min-height: 1.55em; padding: 0 16px 0 0; white-space: pre; }
+.line:target { background: rgba(94, 161, 255, .12); }
+.numbered .line::before { counter-increment: line; content: counter(line);
+  display: inline-block; width: 3.5em; padding-right: 1em; margin-right: 1em; text-align: right;
+  color: #5c6370; border-right: 1px solid var(--border); user-select: none; -webkit-user-select: none; }
+.plain .line { padding-left: 16px; }
+/* token classes */
+.kw   { color: var(--kw); font-weight: bold; }
+.type { color: var(--type); }
+.var  { color: var(--var); }
+.var.decl { font-weight: bold; }
+.fn   { color: var(--fn); }
+.fn.decl { font-weight: bold; }
+.lit.num, .lit.bool { color: var(--num); }
+.lit.str, .lit.chr  { color: var(--str); }
+.op   { color: var(--op); }
+.punc { color: var(--punc); }
+.cmt  { color: var(--cmt); font-style: italic; }
+.invalid { color: var(--err); background: rgba(255, 92, 92, .15); }
+.err  { text-decoration: underline wavy var(--err); text-decoration-skip-ink: none; text-underline-offset: 3px; cursor: help; }
+.warn { text-decoration: underline wavy var(--warn); text-decoration-skip-ink: none; text-underline-offset: 3px; cursor: help; }
+/* diagnostics and legend */
+section { margin-top: 20px; }
+section h2 { font-size: 14px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+ul.diags { list-style: none; margin: 0; padding: 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+ul.diags li { padding: 6px 10px; border-left: 3px solid var(--err); background: var(--panel); margin-bottom: 4px; border-radius: 0 6px 6px 0; }
+ul.diags li.warning { border-left-color: var(--warn); }
+ul.diags a { color: var(--kw); text-decoration: none; margin-right: 8px; }
+ul.diags .sev { font-weight: bold; color: var(--err); }
+ul.diags li.warning .sev { color: var(--warn); }
+ul.diags .phase { color: var(--muted); }
+table.legend { border-collapse: collapse; font-size: 13px; }
+table.legend td { padding: 3px 14px 3px 0; }
+table.legend td:first-child { font-family: ui-monospace, Consolas, monospace; min-width: 9em; }
+footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+<h1>errors.bminor</h1>
+<span class="meta">27 lines &middot; 138 tokens</span>
+<span class="badge bad">12 error(s), 0 warning(s)</span>
+</header>
+<pre class="bminor numbered"><code><span class="line" id="L1"><span class="cmt">/* errors.bminor - lexical and syntax errors; the tool reports all of them</span></span><span class="line" id="L2"><span class="cmt">   and still highlights the whole file. */</span></span><span class="line" id="L3"></span><span class="line" id="L4"><span class="var decl">limit</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit num err" title="error: expected ';' after the declaration of 'limit', found identifier 'total'">100</span></span><span class="line" id="L5"><span class="var decl">total</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit num err" title="error: invalid integer literal '12abc' (identifiers cannot start with a digit)">12abc</span><span class="punc">;</span>           <span class="cmt">// bad integer literal</span></span><span class="line" id="L6"><span class="var decl">name</span><span class="punc">:</span> <span class="type">string</span> <span class="op">=</span> <span class="lit str err" title="error: unterminated string literal (strings cannot span lines)">&quot;never closed;</span></span><span class="line" id="L7"><span class="var decl">letter</span><span class="punc">:</span> <span class="type">char</span> <span class="op">=</span> <span class="lit chr err" title="error: character literal must contain exactly one character (use a string for more)">'ab'</span><span class="punc">;</span></span><span class="line" id="L8"></span><span class="line" id="L9"><span class="fn decl">average</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span> <span class="var decl">a</span><span class="punc">:</span> <span class="type">array</span> <span class="punc">[</span><span class="punc">]</span> <span class="type">integer</span><span class="punc">,</span> <span class="var err" title="error: expected ':' after parameter 'n', found 'integer'">n</span> <span class="type">integer</span> <span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span></span><span class="line" id="L10">    <span class="var decl">s</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit num">0</span><span class="punc">;</span></span><span class="line" id="L11">    <span class="var decl">i</span><span class="punc">:</span> <span class="type">integer</span><span class="punc">;</span></span><span class="line" id="L12">    <span class="kw">for</span> <span class="punc">(</span> <span class="var">i</span> <span class="op">=</span> <span class="lit num">0</span><span class="punc">;</span> <span class="var">i</span> <span class="op">&lt;</span> <span class="var">n</span><span class="punc">;</span> <span class="var">i</span><span class="op">++</span> <span class="punc">)</span> <span class="punc">{</span></span><span class="line" id="L13">        <span class="var">s</span> <span class="op">=</span> <span class="var">s</span> <span class="op">+</span> <span class="var">a</span><span class="punc">[</span><span class="var">i</span><span class="punc">]</span> <span class="invalid err" title="error: unexpected character '@'">@</span> <span class="lit num">2</span><span class="punc">;</span></span><span class="line" id="L14">    <span class="punc">}</span></span><span class="line" id="L15">    <span class="kw">if</span> <span class="punc">(</span> <span class="var">n</span> <span class="op">&gt;</span> <span class="lit num err" title="error: expected ')' after the if condition, found '{'">0</span> <span class="punc">{</span></span><span class="line" id="L16">        <span class="kw">return</span> <span class="var">s</span> <span class="op">/</span> <span class="var">n</span><span class="punc">;</span></span><span class="line" id="L17">    <span class="punc">}</span></span><span class="line" id="L18">    <span class="kw err" title="error: B-Minor has no while loop ('while' is only reserved); write 'for( ; condition ; )' instead">while</span> <span class="punc">(</span> <span class="var">s</span> <span class="op">&gt;</span> <span class="var">limit</span> <span class="punc">)</span> <span class="var">s</span><span class="op">--</span><span class="punc">;</span></span><span class="line" id="L19">    <span class="kw err" title="error: 'else' without a matching 'if'">else</span> <span class="kw">return</span> <span class="lit num">0</span><span class="punc">;</span></span><span class="line" id="L20"><span class="punc">}</span></span><span class="line" id="L21"></span><span class="line" id="L22"><span class="fn decl">main</span><span class="punc">:</span> <span class="kw">function</span> <span class="type">integer</span> <span class="punc">(</span><span class="punc">)</span> <span class="op">=</span> <span class="punc">{</span></span><span class="line" id="L23">    <span class="var">x</span><span class="punc">:</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit num">3</span> <span class="op">+</span> <span class="op err" title="error: expected an expression, found '*'">*</span> <span class="lit num">4</span><span class="punc">;</span></span><span class="line" id="L24">    <span class="var err" title="error: expected ':' between the name and the type of a declaration (B-Minor syntax is 'x: integer')">y</span> <span class="type">integer</span> <span class="op">=</span> <span class="lit num">5</span><span class="punc">;</span></span><span class="line" id="L25">    <span class="kw">print</span> <span class="fn">average</span><span class="punc">(</span><span class="var">x</span><span class="punc">,</span> <span class="lit num">1</span><span class="punc">)</span><span class="punc">,</span> <span class="lit chr">'\n'</span><span class="punc">;</span></span><span class="line" id="L26">    <span class="kw">return</span> <span class="lit num err" title="error: expected ';' after the return statement, found '}'">0</span></span><span class="line" id="L27"><span class="punc">}</span></span></code></pre>
+<section>
+<h2>Diagnostics</h2>
+<ul class="diags">
+<li class="error"><a href="#L4">4:21</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected ';' after the declaration of 'limit', found identifier 'total'</li>
+<li class="error"><a href="#L5">5:18</a><span class="sev">error</span> <span class="phase">[lexical]</span> invalid integer literal '12abc' (identifiers cannot start with a digit)</li>
+<li class="error"><a href="#L6">6:16</a><span class="sev">error</span> <span class="phase">[lexical]</span> unterminated string literal (strings cannot span lines)</li>
+<li class="error"><a href="#L7">7:16</a><span class="sev">error</span> <span class="phase">[lexical]</span> character literal must contain exactly one character (use a string for more)</li>
+<li class="error"><a href="#L9">9:51</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected ':' after parameter 'n', found 'integer'</li>
+<li class="error"><a href="#L13">13:22</a><span class="sev">error</span> <span class="phase">[lexical]</span> unexpected character '@'</li>
+<li class="error"><a href="#L15">15:15</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected ')' after the if condition, found '{'</li>
+<li class="error"><a href="#L18">18:5</a><span class="sev">error</span> <span class="phase">[syntax]</span> B-Minor has no while loop ('while' is only reserved); write 'for( ; condition ; )' instead</li>
+<li class="error"><a href="#L19">19:5</a><span class="sev">error</span> <span class="phase">[syntax]</span> 'else' without a matching 'if'</li>
+<li class="error"><a href="#L23">23:22</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected an expression, found '*'</li>
+<li class="error"><a href="#L24">24:6</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected ':' between the name and the type of a declaration (B-Minor syntax is 'x: integer')</li>
+<li class="error"><a href="#L26">26:13</a><span class="sev">error</span> <span class="phase">[syntax]</span> expected ';' after the return statement, found '}'</li>
+</ul>
+</section>
+<section>
+<h2>Legend</h2>
+<table class="legend">
+<tr><td><span class="kw">if return</span></td><td>keyword</td></tr>
+<tr><td><span class="type">integer</span></td><td>type name</td></tr>
+<tr><td><span class="fn decl">main</span></td><td>function (declaration)</td></tr>
+<tr><td><span class="fn">factorial</span></td><td>function (call)</td></tr>
+<tr><td><span class="var decl">count</span></td><td>variable / parameter (declaration)</td></tr>
+<tr><td><span class="var">count</span></td><td>variable (use)</td></tr>
+<tr><td><span class="lit num">42</span></td><td>integer literal</td></tr>
+<tr><td><span class="lit str">&quot;text&quot;</span></td><td>string literal</td></tr>
+<tr><td><span class="lit chr">'c'</span></td><td>character literal</td></tr>
+<tr><td><span class="lit bool">true</span></td><td>boolean literal</td></tr>
+<tr><td><span class="op">+ &lt;= &amp;&amp;</span></td><td>operator</td></tr>
+<tr><td><span class="punc">( ) ; ,</span></td><td>delimiter</td></tr>
+<tr><td><span class="cmt">// note</span></td><td>comment</td></tr>
+<tr><td><span class="invalid">@</span></td><td>invalid character</td></tr>
+<tr><td><span class="var err">oops</span></td><td>error (hover for the message)</td></tr>
+<tr><td><span class="var warn">hmm</span></td><td>warning</td></tr>
+</table>
+</section>
+<footer>Generated by bminor-ide (phase 1: lexer, parser, AST-based highlighter).</footer>
+</body>
+</html>
