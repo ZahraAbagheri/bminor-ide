@@ -16,7 +16,7 @@ CORE_SRC := src/common/source.cpp src/common/diagnostics.cpp \
             src/intellisense/completion.cpp \
             src/highlight/highlighter.cpp src/highlight/ansi_renderer.cpp src/highlight/html_renderer.cpp
 TEST_SRC := tests/test_main.cpp tests/test_lexer.cpp tests/test_parser.cpp \
-            tests/test_highlighter.cpp tests/test_robustness.cpp
+            tests/test_highlighter.cpp tests/test_robustness.cpp tests/test_symbol_table.cpp tests/test_resolver.cpp tests/test_type_checker.cpp tests/test_completion.cpp tests/test_diagnostics.cpp
 
 OBJDIR   := out
 CORE_OBJ := $(CORE_SRC:%.cpp=$(OBJDIR)/%.o)

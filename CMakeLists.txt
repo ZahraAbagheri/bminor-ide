@@ -55,6 +55,11 @@ if(BMINOR_BUILD_TESTS)
     tests/test_parser.cpp
     tests/test_highlighter.cpp
     tests/test_robustness.cpp
+    tests/test_symbol_table.cpp
+    tests/test_resolver.cpp
+    tests/test_type_checker.cpp
+    tests/test_completion.cpp
+    tests/test_diagnostics.cpp
   )
   target_link_libraries(bminor_tests PRIVATE bminor_core)
   add_test(NAME unit_tests COMMAND bminor_tests)
