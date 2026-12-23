@@ -169,3 +169,21 @@ TEST(type_checker_valid_function_call) {
 
     CHECK_EQ(r->errors(), std::size_t(0));
 }
+
+TEST(type_checker_ordered_comparison_rejects_char) {
+    auto r = analyze(
+        "main: function boolean () = {"
+        "  a: char = 'a';"
+        "  b: char = 'b';"
+        "  return a < b;"
+        "}"
+    );
+    CHECK(hasError(r->diags, "invalid operands"));
+}
+
+TEST(type_checker_ordered_comparison_accepts_integer) {
+    auto r = analyze(
+        "main: function boolean () = { return 1 < 2; }"
+    );
+    CHECK_EQ(r->errors(), std::size_t(0));
+}

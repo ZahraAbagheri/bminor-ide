@@ -21,7 +21,9 @@ public:
     void visit(ast::FuncDecl&) override;
     void visit(ast::Param&) override;
     void visit(ast::Block&) override;
-	void visit(ast::Identifier&) override;
+    void visit(ast::IfStmt&) override;
+    void visit(ast::ForStmt&) override;
+    void visit(ast::Identifier&) override;
 	void visit(ast::AssignExpr&) override;
    
 };

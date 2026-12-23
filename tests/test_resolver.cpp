@@ -75,7 +75,7 @@ TEST(resolver_shadowing_warning) {
         "declaration shadows: x"));
 }
 
-TEST(resolver_forward_reference) {
+TEST(resolver_forward_reference_requires_prototype) {
     auto r = testhelp::parse(
         "main: function integer () = {"
         "  return sum(5);"
@@ -88,7 +88,17 @@ TEST(resolver_forward_reference) {
     Resolver resolver(r->diags);
     r->program->accept(resolver);
 
-    CHECK_EQ(r->errors(), std::size_t(0));
+    CHECK(hasDiagnostic(r->diags, "function used before declaration: sum"));
+}
+
+TEST(resolver_global_variable_forward_reference) {
+    auto r = testhelp::parse(
+        "main: function integer () = { return later; }"
+        "later: integer = 7;"
+    );
+    Resolver resolver(r->diags);
+    r->program->accept(resolver);
+    CHECK(hasDiagnostic(r->diags, "global variable used before declaration: later"));
 }
 
 TEST(resolver_function_prototype) {
@@ -135,4 +145,43 @@ TEST(resolver_duplicate_parameter) {
 
     CHECK(hasDiagnostic(r->diags,
         "duplicate parameter: x"));
+}
+
+TEST(resolver_definite_initialization_merges_if_branches) {
+    auto r = testhelp::parse(
+        "main: function integer () = {"
+        "  x: integer;"
+        "  if (true) { x = 1; } else { x = 2; }"
+        "  return x;"
+        "}"
+    );
+    Resolver resolver(r->diags);
+    r->program->accept(resolver);
+    CHECK(!hasDiagnostic(r->diags, "variable may be uninitialized: x"));
+}
+
+TEST(resolver_if_without_else_is_not_definitely_initialized) {
+    auto r = testhelp::parse(
+        "main: function integer () = {"
+        "  x: integer;"
+        "  if (true) { x = 1; }"
+        "  return x;"
+        "}"
+    );
+    Resolver resolver(r->diags);
+    r->program->accept(resolver);
+    CHECK(hasDiagnostic(r->diags, "variable may be uninitialized: x"));
+}
+
+TEST(resolver_loop_body_does_not_guarantee_initialization) {
+    auto r = testhelp::parse(
+        "main: function integer () = {"
+        "  x: integer;"
+        "  for (; true; ) { x = 1; }"
+        "  return x;"
+        "}"
+    );
+    Resolver resolver(r->diags);
+    r->program->accept(resolver);
+    CHECK(hasDiagnostic(r->diags, "variable may be uninitialized: x"));
 }

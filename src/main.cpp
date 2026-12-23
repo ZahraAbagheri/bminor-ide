@@ -52,6 +52,7 @@ Output modes (can be combined; --highlight is the default when none is given):
   --check              run semantic analysis
   --diagnostics-json   run analysis and print JSON diagnostics
   --complete OFFSET    suggest completions at byte offset (zero-based)
+  --hover OFFSET       show symbol information at byte offset (zero-based)
 
 Options:
   -n, --line-numbers   line numbers in --highlight output (HTML always has them)
@@ -69,6 +70,7 @@ struct Options {
     bool check = false;
     bool json = false;
     bool completion = false;
+    bool hover = false;
     uint32_t offset = 0;
     bool tokens = false;
     bool ast = false;
@@ -102,10 +104,13 @@ int parseArgs(int argc, char** argv, Options& o) {
             o.check = true;
         } else if (a == "--diagnostics-json") {
             o.check = o.json = true;
-        } else if (a == "--complete") {
-            auto v = needValue("--complete");
+        } else if (a == "--complete" || a == "--hover") {
+            const bool isHover = a == "--hover";
+            auto v = needValue(isHover ? "--hover" : "--complete");
             try { size_t n=0; auto x=std::stoull(v,&n); if(n!=v.size() || x>std::numeric_limits<uint32_t>::max()) return 2; o.offset=static_cast<uint32_t>(x); } catch(...) { return 2; }
-            o.completion = o.check = true;
+            o.completion = !isHover;
+            o.hover = isHover;
+            o.check = true;
         } else if (a == "--tokens") {
             o.tokens = true;
         } else if (a == "--ast") {
@@ -183,8 +188,33 @@ int main(int argc, char** argv) {
         TypeChecker checker(diags);
         program->accept(checker);
     }
+    if (opt.completion || opt.hover) {
+        if (opt.offset > source->text().size()) { std::cerr << "invalid source offset\n"; return 2; }
+    }
+    if (opt.hover) {
+        bool found = false;
+        for (const auto& entry : resolver.bindings) {
+            const auto* id = dynamic_cast<const ast::Identifier*>(entry.first);
+            const Symbol* symbol = entry.second;
+            if (!id || !symbol) continue;
+            const uint32_t begin = id->loc.offset;
+            const uint32_t end = begin + static_cast<uint32_t>(id->name.size());
+            if (opt.offset < begin || opt.offset > end) continue;
+            const char* kind = symbol->kind == SymbolKind::Function ? "function" :
+                               symbol->kind == SymbolKind::Parameter ? "parameter" : "variable";
+            std::cout << "name: " << symbol->name << '\n'
+                      << "kind: " << kind << '\n'
+                      << "type: " << (symbol->type ? symbol->type->str() : "<unknown>") << '\n'
+                      << "declared at: " << symbol->definition_loc.shortStr() << '\n';
+            if (symbol->kind == SymbolKind::Function)
+                std::cout << "signature: " << (symbol->signature ? symbol->signature->str() : "<unknown>") << '\n';
+            std::cout << "references: " << symbol->references.size() << '\n';
+            found = true;
+            break;
+        }
+        if (!found) std::cout << "no symbol at the requested offset\n";
+    }
     if (opt.completion) {
-        if (opt.offset > source->text().size()) { std::cerr << "invalid completion offset\n"; return 2; }
         const Scope* scope = &resolver.table.global();
         uint32_t best = 0;
         for (const auto& entry : resolver.scopes) {

@@ -4,6 +4,29 @@
 namespace bminor {
 using namespace ast;
 
+namespace {
+using InitializationState = std::vector<std::pair<Symbol*, bool>>;
+
+InitializationState captureInitialization(Scope* scope) {
+    InitializationState state;
+    for (auto* active = scope; active; active = active->parent) {
+        for (auto& entry : active->symbols) {
+            Symbol* symbol = entry.second.get();
+            if (symbol->kind == SymbolKind::Variable ||
+                symbol->kind == SymbolKind::Parameter)
+                state.emplace_back(symbol, symbol->is_initialized);
+        }
+    }
+    return state;
+}
+
+void restoreInitialization(const InitializationState& state) {
+    for (const auto& entry : state)
+        entry.first->is_initialized = entry.second;
+}
+}
+
+
 TypePtr Resolver::convert(TypeSpec* t) {
     if (!t)
         return SemanticType::primitive(SemanticKind::Error);
@@ -89,6 +112,8 @@ void Resolver::declare(
     s.kind = k;
     s.definition_loc = d.loc;
     s.defined = defined;
+    // Global variables are not considered initialized until their declaration
+    // is visited in source order during the resolution pass.
     s.is_initialized = k == SymbolKind::Function;
 
     if (k == SymbolKind::Function)
@@ -251,6 +276,51 @@ void Resolver::visit(Block& b) {
     current = saved;
 }
 
+void Resolver::visit(IfStmt& statement) {
+    // The condition is always evaluated, so retain any assignments it makes.
+    if (statement.cond)
+        statement.cond->accept(*this);
+
+    const auto beforeBranches = captureInitialization(current);
+    if (statement.thenStmt)
+        statement.thenStmt->accept(*this);
+    const auto afterThen = captureInitialization(current);
+
+    restoreInitialization(beforeBranches);
+    if (statement.elseStmt)
+        statement.elseStmt->accept(*this);
+    const auto afterElse = captureInitialization(current);
+
+    // A variable is definitely initialized after an if only when every
+    // possible branch initializes it. Without else, the branch may not run.
+    for (const auto& entry : beforeBranches) {
+        bool initialized = entry.second;
+        for (const auto& thenEntry : afterThen)
+            if (thenEntry.first == entry.first) initialized = thenEntry.second;
+        if (statement.elseStmt) {
+            bool elseInitialized = entry.second;
+            for (const auto& elseEntry : afterElse)
+                if (elseEntry.first == entry.first) elseInitialized = elseEntry.second;
+            initialized = initialized && elseInitialized;
+        } else {
+            initialized = initialized && entry.second;
+        }
+        entry.first->is_initialized = initialized;
+    }
+}
+
+void Resolver::visit(ForStmt& statement) {
+    // The initializer executes once; the loop body and step may execute zero
+    // times, so their assignments cannot establish definite initialization
+    // after the loop.
+    if (statement.init) statement.init->accept(*this);
+    if (statement.cond) statement.cond->accept(*this);
+    const auto afterInit = captureInitialization(current);
+    if (statement.body) statement.body->accept(*this);
+    if (statement.step) statement.step->accept(*this);
+    restoreInitialization(afterInit);
+}
+
 void Resolver::visit(Identifier& i) {
     auto s = current->lookup(i.name);
 
@@ -264,6 +334,25 @@ void Resolver::visit(Identifier& i) {
         i.type =
             SemanticType::primitive(SemanticKind::Error);
 
+        return;
+    }
+
+    // Global declarations are collected in a preliminary pass so that the
+    // resolver can build the complete symbol table. That must not accidentally
+    // make a later declaration visible earlier in the source file. Functions
+    // become visible at their first declaration (normally a prototype); global
+    // variables become visible at their declaration.
+    if (s->scope == &table.global() &&
+        s->kind != SymbolKind::Parameter &&
+        i.loc.offset < s->definition_loc.offset) {
+        diag.error(
+            Phase::Semantic,
+            i.loc,
+            i.name.size(),
+            (s->kind == SymbolKind::Function
+                ? "function used before declaration: "
+                : "global variable used before declaration: ") + i.name);
+        i.type = SemanticType::primitive(SemanticKind::Error);
         return;
     }
 
