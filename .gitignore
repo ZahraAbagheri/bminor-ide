@@ -10,3 +10,5 @@ out/
 .idea/
 .DS_Store
 build-phase2/
+/bminor.exe
+/bminor_tests.exe
