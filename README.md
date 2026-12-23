@@ -1,20 +1,12 @@
-
-# B-Minor IDE — فاز اول و دوم
-
-## تحلیل لغوی، تحلیل نحوی، تحلیل معنایی و تکمیل خودکار کد
-
+B-Minor IDE — فاز اول و دوم
+تحلیل لغوی، تحلیل نحوی، تحلیل معنایی و تکمیل خودکار کد
 پروژه درس اصول طراحی کامپایلر — دانشکده ریاضی و علوم کامپیوتر، دانشگاه صنعتی امیرکبیر (پاییز ۱۴۰۵)
 
 این پروژه بخش جلویی (Front-End) یک کامپایلر برای زبان B-Minor را با استفاده از C++17 و کتابخانه استاندارد پیاده‌سازی می‌کند.
 
 مشخصات زبان بر اساس پیوست B کتاب Introduction to Compilers and Language Design نوشته Douglas Thain است.
 
-فاز دوم بر پایه پیاده‌سازی فاز اول توسعه یافته است و تاریخچه Git پروژه حفظ شده است.
-
-## ۱. معماری پروژه
-
-```text
-Source Code
+فاز دوم بر پایه پیاده‌سازی فاز اول توسعه یافته است و تارSource Code
      |
      v
    Lexer
@@ -39,13 +31,11 @@ Source Code
      v
  Diagnostics
 
-Highlighter ----> ANSI / HTML
-```
+Highlighter ----> ANSI / HTMLیخچه Git 
+پروژه حفظ شده است
 
 خطاهای مراحل مختلف در DiagnosticEngine جمع‌آوری می‌شوند.
-
-## ۲. قابلیت‌های فاز اول
-
+۲. قابلیت‌های فاز اول
 - تحلیل لغوی با DFA دستی
 - قاعده طولانی‌ترین تطبیق
 - اولویت کلمات کلیدی بر شناسه‌ها
@@ -59,15 +49,11 @@ Highlighter ----> ANSI / HTML
 - بازیابی خطا با Panic-Mode
 - رنگ‌آمیزی نحوی در ترمینال
 - تولید خروجی HTML/CSS مستقل
-
-## ۳. قابلیت‌های فاز دوم
-
-### ۳.۱. Symbol Table و Scope
-
+۳. قابلیت‌های فاز دوم
+۳.۱. Symbol Table و Scope
 جدول نمادها اطلاعات مربوط به شناسه‌های برنامه را ذخیره می‌کند.
 
 اطلاعات هر نماد شامل موارد زیر است:
-
 - نام نماد
 - نوع نماد
 - نوع داده
@@ -77,11 +63,9 @@ Highlighter ----> ANSI / HTML
 - امضای تابع
 - وضعیت مقداردهی اولیه
 - وضعیت استفاده از نماد
-
 محدوده‌ها به صورت سلسله‌مراتبی سازمان‌دهی می‌شوند.
 
 امکانات:
-
 - Global Scope
 - Function Scope
 - Block Scope
@@ -89,16 +73,11 @@ Highlighter ----> ANSI / HTML
 - Parent Scope Lookup
 - Shadowing
 - Sibling Scope Isolation
-
-### ۳.۲. Name Resolution
-
+۳.۲. Name Resolution
 تحلیل شناسه‌ها با استفاده از دو مرحله انجام می‌شود:
-
 1. ثبت اعلان‌های سراسری
 2. بررسی اعلان‌ها و ارجاعات برنامه
-
 امکانات:
-
 - تشخیص شناسه تعریف‌نشده
 - تشخیص تعریف تکراری
 - تشخیص پارامتر تکراری
@@ -107,13 +86,10 @@ Highlighter ----> ANSI / HTML
 - بررسی سازگاری Function Prototype
 - اتصال شناسه‌ها به نمادهای متناظر
 - ثبت ارجاعات شناسه‌ها
-
-### ۳.۳. Type Checking
-
+۳.۳. Type Checking
 تحلیلگر نوع، سازگاری نوع داده‌ها را در گره‌های AST بررسی می‌کند.
 
 انواع داده:
-
 - integer
 - boolean
 - char
@@ -121,9 +97,7 @@ Highlighter ----> ANSI / HTML
 - void
 - array
 - function
-
 بررسی‌های پیاده‌سازی‌شده:
-
 - سازگاری نوع در انتساب
 - نوع مقدار اولیه متغیر
 - عملگرهای حسابی
@@ -137,13 +111,10 @@ Highlighter ----> ANSI / HTML
 - نوع اندیس آرایه
 - بررسی محدوده برخی اندیس‌های ثابت
 - سازگاری عناصر مقدار اولیه آرایه
-
-### ۳.۴. Auto-Completion
-
+۳.۴. Auto-Completion
 موتور تکمیل خودکار کد بر اساس محدوده و اطلاعات جدول نمادها پیشنهاد تولید می‌کند.
 
 امکانات:
-
 - پیشنهاد شناسه‌های قابل دسترسی
 - فیلتر پیشنهادها بر اساس Prefix
 - در نظر گرفتن محدوده والد
@@ -152,24 +123,17 @@ Highlighter ----> ANSI / HTML
 - اولویت‌بندی بر اساس نوع مورد انتظار
 - استفاده از اطلاعات امضای توابع
 - ارائه پیشنهاد در نمونه‌هایی از کد ناقص
-
 موقعیت مکان‌نما به صورت Byte Offset با شماره‌گذاری از صفر دریافت می‌شود.
-
-### ۳.۵. Diagnostics
-
+۳.۵. Diagnostics
 سامانه گزارش خطا، پیام‌های مراحل مختلف تحلیل را جمع‌آوری می‌کند.
 
 سطوح پیام:
-
-| Severity | توضیح |
-|---|---|
-| Error | خطای برنامه |
-| Warning | هشدار |
-| Info | پیام اطلاع‌رسانی |
-| Note | توضیح تکمیلی |
-
+Severity	توضیح
+Error	خطای برنامه
+Warning	هشدار
+Info	پیام اطلاع‌رسانی
+Note	توضیح تکمیلی
 نمونه پیام‌ها:
-
 - Undefined Identifier
 - Duplicate Declaration
 - Assignment Type Mismatch
@@ -180,9 +144,7 @@ Highlighter ----> ANSI / HTML
 - Shadowing
 - Unused Variable
 - Uninitialized Variable
-
 خروجی ساختاریافته JSON شامل اطلاعاتی مانند موارد زیر است:
-
 - severity
 - phase
 - message
@@ -190,210 +152,102 @@ Highlighter ----> ANSI / HTML
 - line
 - column
 - length
-
-## ۴. پیش‌نیازها
-
+۴. پیش‌نیازها
 - کامپایلر سازگار با C++17
 - CMake نسخه 3.14 یا بالاتر
 - Git برای مدیریت نسخه‌ها
 - Ninja در صورت استفاده از Ninja Generator
-
 پروژه به کتابخانه خارجی وابسته نیست.
-
-## ۵. ساخت پروژه
-
-### Linux و macOS
-
-```bash
+۵. ساخت پروژه
+Linux و macOS
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-```
-
-### Windows با MSYS2 UCRT64
-
+Windows با MSYS2 UCRT64
 نصب ابزارهای موردنیاز:
-
-```bash
 pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
-```
-
 ساخت پروژه:
-
-```bash
 cmake -S . -B build-phase2 -G Ninja
 cmake --build build-phase2
-```
-
 اجرای تست‌ها:
-
-```bash
 ctest --test-dir build-phase2 --output-on-failure
-```
-
 اجرای مستقیم تست‌های واحد:
-
-```bash
 ./build-phase2/bminor_tests.exe
-```
-
-### ساخت با Makefile
-
-```bash
+ساخت با Makefile
 make
 make test
-```
+Makefile برای پشتیبانی از فایل‌های فاز دوم، سیستم‌عامل Windows و مسیرهای دارای فاصله به‌روزرسانی شده است.
 
-Makefile به‌روزرسانی شده است تا فایل‌های فاز دوم و تست‌های جدید را نیز شامل شود. اجرای مستقل این روش برای نسخه فعلی هنوز تأیید نشده است.
-
-## ۶. رابط خط فرمان
-
-```text
+ساخت پروژه و اجرای تمام ۱۱۴ تست واحد و ۶ تست Golden با GNU Make 4.4.1 در محیط MSYS2 UCRT64 با موفقیت تأیید شده است.
+۶. رابط خط فرمان
 bminor [options] <file.bminor | ->
-```
-
-| Option | کاربرد |
-|---|---|
-| --tokens | نمایش توکن‌ها |
-| --ast | نمایش AST |
-| --ast-dot FILE | ذخیره AST با فرمت Graphviz |
-| --highlight | رنگ‌آمیزی نحوی |
-| --html FILE | تولید خروجی HTML |
-| --check | اجرای تحلیل معنایی |
-| --diagnostics-json | نمایش پیام‌ها در قالب JSON |
-| --complete OFFSET | پیشنهاد تکمیل خودکار |
-| --line-numbers | نمایش شماره خطوط |
-| --colors=256 | پالت ۲۵۶ رنگ |
-| --colors=16 | پالت ۱۶ رنگ |
-| --no-color | غیرفعال کردن رنگ |
-| --quiet | غیرفعال کردن چاپ پیام‌ها |
-| --help | نمایش راهنما |
-| --version | نمایش نسخه |
-
-## ۷. نمونه‌های اجرا
-
+Option	کاربرد
+--tokens	نمایش توکن‌ها
+--ast	نمایش AST
+--ast-dot FILE	ذخیره AST با فرمت Graphviz
+--highlight	رنگ‌آمیزی نحوی
+--html FILE	تولید خروجی HTML
+--check	اجرای تحلیل معنایی
+--diagnostics-json	نمایش پیام‌ها در قالب JSON
+--complete OFFSET	پیشنهاد تکمیل خودکار
+--line-numbers	نمایش شماره خطوط
+--colors=256	پالت ۲۵۶ رنگ
+--colors=16	پالت ۱۶ رنگ
+--no-color	غیرفعال کردن رنگ
+--quiet	غیرفعال کردن چاپ پیام‌ها
+--help	نمایش راهنما
+--version	نمایش نسخه
+۷. نمونه‌های اجرا
 دستورات زیر برای محیط MSYS2 UCRT64 نوشته شده‌اند.
-
-### تحلیل لغوی
-
-```bash
+تحلیل لغوی
 ./build-phase2/bminor.exe --tokens examples/factorial.bminor
-```
-
-### نمایش AST
-
-```bash
+نمایش AST
 ./build-phase2/bminor.exe --ast examples/factorial.bminor
-```
-
-### تحلیل معنایی
-
-```bash
+تحلیل معنایی
 ./build-phase2/bminor.exe --check examples/factorial.bminor
-```
-
-### گزارش خطا به صورت JSON
-
-```bash
+گزارش خطا به صورت JSON
 ./build-phase2/bminor.exe --diagnostics-json examples/errors.bminor
-```
-
-### تکمیل خودکار کد
-
-```bash
+تکمیل خودکار کد
 ./build-phase2/bminor.exe --complete 20 examples/factorial.bminor
-```
-
-### تولید HTML
-
-```bash
+تولید HTML
 ./build-phase2/bminor.exe --html showcase.html examples/showcase.bminor
-```
-
-### دریافت ورودی از Standard Input
-
-```bash
+دریافت ورودی از Standard Input
 echo 'x: integer = 1; x: integer = 2;' | ./build-phase2/bminor.exe --check -
-```
-
-## ۸. نمونه خطاهای معنایی
-
-### تعریف تکراری
-
-```c
+۸. نمونه خطاهای معنایی
+تعریف تکراری
 x: integer = 1;
 x: integer = 2;
-```
-
 پیام:
-
-```text
 duplicate or conflicting declaration: x
-```
-
-### شناسه تعریف‌نشده
-
-```c
+شناسه تعریف‌نشده
 main: function integer () = {
     return x;
 }
-```
-
 پیام:
-
-```text
 undefined identifier: x
-```
-
-### ناسازگاری نوع
-
-```c
+ناسازگاری نوع
 main: function integer () = {
     x: integer = 10;
     x = true;
     return x;
 }
-```
-
 پیام:
-
-```text
 assignment type mismatch: integer and boolean
-```
-
-### متغیر بدون مقدار اولیه
-
-```c
+متغیر بدون مقدار اولیه
 main: function integer () = {
     x: integer;
     return x;
 }
-```
-
 پیام:
-
-```text
 variable may be uninitialized: x
-```
-
-### متغیر استفاده‌نشده
-
-```c
+متغیر استفاده‌نشده
 main: function integer () = {
     x: integer = 10;
     return 0;
 }
-```
-
 پیام:
-
-```text
 unused variable: x
-```
-
-## ۹. ساختار پروژه
-
-```text
+۹. ساختار پروژه
 bminor-ide/
 |
 |-- src/
@@ -437,63 +291,39 @@ bminor-ide/
 |-- CMakeLists.txt
 |-- Makefile
 |-- README.md
-```
-
 تمام بخش‌های اصلی در کتابخانه bminor_core قرار دارند و رابط خط فرمان و تست‌ها از این کتابخانه استفاده می‌کنند.
-
-## ۱۰. تست و اعتبارسنجی
-
+۱۰. تست و اعتبارسنجی
 تست‌های فاز اول حفظ شده‌اند و ۴۰ تست واحد جدید برای فاز دوم اضافه شده است.
-
-| بخش | تعداد تست واحد |
-|---|---:|
-| تست‌های فاز اول | 74 |
-| Symbol Table | 5 |
-| Name Resolution | 8 |
-| Type Checking | 13 |
-| Auto-Completion | 7 |
-| Diagnostics | 7 |
-| مجموع | 114 |
-
+بخش	تعداد تست واحد
+تست‌های فاز اول	74
+Symbol Table	5
+Name Resolution	8
+Type Checking	13
+Auto-Completion	7
+Diagnostics	7
+مجموع	114
 نتیجه اجرای تست‌های واحد در Windows و MSYS2 UCRT64:
-
-```text
 114/114 tests passed, 0 failed check(s)
-```
-
 نتیجه اجرای CTest:
-
-```text
 100% tests passed, 0 tests failed out of 7
-```
-
 CTest شامل یک گروه تست واحد و شش تست Golden است.
 
 این نتایج مربوط به تست‌های موجود در پروژه هستند و به معنای پوشش تمام حالت‌های ممکن زبان نیستند.
-
-
-## ۱۱. مستندات طراحی
-
-### Phase 1
-
+۱۱. مستندات طراحی
+Phase 1
 1. [Lexical Specification](docs/01-lexical-spec.md)
 2. [Grammar](docs/02-grammar.md)
 3. [AST Design](docs/03-ast.md)
 4. [Error Handling](docs/04-error-handling.md)
 5. [Syntax Highlighting](docs/05-highlighting.md)
 6. [Testing](docs/06-testing.md)
-
-### Phase 2
-
+Phase 2
 7. [Symbol Table and Scope](docs/07-symbol-table.md)
 8. [Name Resolution](docs/08-name-resolution.md)
 9. [Type Checking](docs/09-type-checking.md)
 10. [Code Completion](docs/10-code-completion.md)
 11. [Semantic Diagnostics](docs/11-semantic-diagnostics.md)
-
-
-## ۱۲. تصمیم‌های طراحی زبان
-
+۱۲. تصمیم‌های طراحی زبان
 - علامت منفی به عنوان عملگر یکانی تحلیل می‌شود.
 - عملگر توان راست‌به‌چپ است.
 - تقدم عملگرهای منطقی مطابق مشخصات زبان در نظر گرفته شده است.
@@ -502,18 +332,14 @@ CTest شامل یک گروه تست واحد و شش تست Golden است.
 - تحلیل نحوی و تحلیل معنایی در مراحل جداگانه انجام می‌شوند.
 - اطلاعات نوع در فاز دوم به گره‌های AST اضافه می‌شود.
 - جدول نمادها مبنای تحلیل شناسه‌ها و تکمیل خودکار کد است.
-
-## ۱۳. محدودیت‌های فعلی
-
+۱۳. محدودیت‌های فعلی
 - تحلیل مقداردهی اولیه متغیرها مبتنی بر پیمایش AST است و تحلیل کامل جریان کنترل انجام نمی‌دهد.
 - بررسی استفاده‌نشدن و مقداردهی اولیه عمدتاً بر متغیرهای محلی متمرکز است.
 - بررسی محدوده آرایه‌ها برای همه عبارت‌های قابل محاسبه در زمان کامپایل انجام نمی‌شود.
 - تشخیص نوع مورد انتظار در تکمیل خودکار بر اساس قواعد زمینه‌ای فعلی است.
 - پیشنهاد انواع داده در همه موقعیت‌ها به صورت کامل محدود نشده است.
 - پروژه بر بخش Front-End متمرکز است و تولید کد ماشین در محدوده پیاده‌سازی فعلی قرار ندارد.
-
-## ۱۴. مدیریت نسخه
-
+۱۴. مدیریت نسخه
 توسعه پروژه با Git انجام شده است.
 
 نسخه پایه فاز اول با برچسب phase1-final مشخص شده است و قابلیت‌های فاز دوم از طریق Commitهای جداگانه به پروژه اضافه شده‌اند.
