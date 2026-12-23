@@ -1,164 +1,523 @@
-# B-Minor IDE — فاز اول: تحلیل لغوی، تحلیل نحوی و رنگ‌آمیزی نحوی
 
-پروژه‌ی درس اصول طراحی کامپایلر — دانشکده ریاضی و علوم کامپیوتر، دانشگاه صنعتی امیرکبیر (پاییز ۱۴۰۵)
+# B-Minor IDE — فاز اول و دوم
 
-این مخزن بخش جلویی (Front-End) یک کامپایلر برای زبان **B-Minor** را به زبان **C++17** پیاده‌سازی می‌کند و فقط از کتابخانه‌ی استاندارد استفاده می‌کند. مشخصات زبان از **پیوست B کتاب** *Introduction to Compilers and Language Design* نوشته‌ی Douglas Thain گرفته شده است.
+## تحلیل لغوی، تحلیل نحوی، تحلیل معنایی و تکمیل خودکار کد
 
+پروژه درس اصول طراحی کامپایلر — دانشکده ریاضی و علوم کامپیوتر، دانشگاه صنعتی امیرکبیر (پاییز ۱۴۰۵)
+
+این پروژه بخش جلویی (Front-End) یک کامپایلر برای زبان B-Minor را با استفاده از C++17 و کتابخانه استاندارد پیاده‌سازی می‌کند.
+
+مشخصات زبان بر اساس پیوست B کتاب Introduction to Compilers and Language Design نوشته Douglas Thain است.
+
+فاز دوم بر پایه پیاده‌سازی فاز اول توسعه یافته است و تاریخچه Git پروژه حفظ شده است.
+
+## ۱. معماری پروژه
+
+```text
+Source Code
+     |
+     v
+   Lexer
+     |
+     v
+   Tokens
+     |
+     v
+   Parser
+     |
+     v
+    AST
+     |
+     v
+ Name Resolver ----> Symbol Table
+     |
+     v
+ Type Checker
+     |
+     +----------> Code Completion
+     |
+     v
+ Diagnostics
+
+Highlighter ----> ANSI / HTML
 ```
-کد منبع ──► Lexer ──► توکن‌ها ──► Parser ──► AST ──► Highlighter ──► ANSI / HTML
-              │                       │                   ▲
-              └──── خطاهای لغوی ───────┴── خطاهای نحوی ─────┘  (همه در DiagnosticEngine)
-```
 
-## قابلیت‌ها
+خطاهای مراحل مختلف در DiagnosticEngine جمع‌آوری می‌شوند.
 
-| بخش | توضیح |
+## ۲. قابلیت‌های فاز اول
+
+- تحلیل لغوی با DFA دستی
+- قاعده طولانی‌ترین تطبیق
+- اولویت کلمات کلیدی بر شناسه‌ها
+- ثبت موقعیت توکن‌ها
+- تشخیص خطاهای لغوی
+- تحلیل نحوی Recursive-Descent
+- گرامر EBNF و تحلیل FIRST/FOLLOW
+- رعایت تقدم و شرکت‌پذیری عملگرها
+- ساخت درخت نحو انتزاعی (AST)
+- خروجی متنی و Graphviz
+- بازیابی خطا با Panic-Mode
+- رنگ‌آمیزی نحوی در ترمینال
+- تولید خروجی HTML/CSS مستقل
+
+## ۳. قابلیت‌های فاز دوم
+
+### ۳.۱. Symbol Table و Scope
+
+جدول نمادها اطلاعات مربوط به شناسه‌های برنامه را ذخیره می‌کند.
+
+اطلاعات هر نماد شامل موارد زیر است:
+
+- نام نماد
+- نوع نماد
+- نوع داده
+- محدوده تعریف
+- موقعیت تعریف
+- موقعیت ارجاعات
+- امضای تابع
+- وضعیت مقداردهی اولیه
+- وضعیت استفاده از نماد
+
+محدوده‌ها به صورت سلسله‌مراتبی سازمان‌دهی می‌شوند.
+
+امکانات:
+
+- Global Scope
+- Function Scope
+- Block Scope
+- Nested Scopes
+- Parent Scope Lookup
+- Shadowing
+- Sibling Scope Isolation
+
+### ۳.۲. Name Resolution
+
+تحلیل شناسه‌ها با استفاده از دو مرحله انجام می‌شود:
+
+1. ثبت اعلان‌های سراسری
+2. بررسی اعلان‌ها و ارجاعات برنامه
+
+امکانات:
+
+- تشخیص شناسه تعریف‌نشده
+- تشخیص تعریف تکراری
+- تشخیص پارامتر تکراری
+- بررسی Shadowing
+- پشتیبانی از Forward Reference توابع
+- بررسی سازگاری Function Prototype
+- اتصال شناسه‌ها به نمادهای متناظر
+- ثبت ارجاعات شناسه‌ها
+
+### ۳.۳. Type Checking
+
+تحلیلگر نوع، سازگاری نوع داده‌ها را در گره‌های AST بررسی می‌کند.
+
+انواع داده:
+
+- integer
+- boolean
+- char
+- string
+- void
+- array
+- function
+
+بررسی‌های پیاده‌سازی‌شده:
+
+- سازگاری نوع در انتساب
+- نوع مقدار اولیه متغیر
+- عملگرهای حسابی
+- عملگرهای منطقی
+- عملگرهای مقایسه‌ای
+- نوع مقدار بازگشتی تابع
+- تعداد آرگومان‌های تابع
+- نوع آرگومان‌های تابع
+- نوع شرط if
+- نوع شرط for
+- نوع اندیس آرایه
+- بررسی محدوده برخی اندیس‌های ثابت
+- سازگاری عناصر مقدار اولیه آرایه
+
+### ۳.۴. Auto-Completion
+
+موتور تکمیل خودکار کد بر اساس محدوده و اطلاعات جدول نمادها پیشنهاد تولید می‌کند.
+
+امکانات:
+
+- پیشنهاد شناسه‌های قابل دسترسی
+- فیلتر پیشنهادها بر اساس Prefix
+- در نظر گرفتن محدوده والد
+- حذف نمادهای خارج از محدوده
+- پیشنهاد انواع داده
+- اولویت‌بندی بر اساس نوع مورد انتظار
+- استفاده از اطلاعات امضای توابع
+- ارائه پیشنهاد در نمونه‌هایی از کد ناقص
+
+موقعیت مکان‌نما به صورت Byte Offset با شماره‌گذاری از صفر دریافت می‌شود.
+
+### ۳.۵. Diagnostics
+
+سامانه گزارش خطا، پیام‌های مراحل مختلف تحلیل را جمع‌آوری می‌کند.
+
+سطوح پیام:
+
+| Severity | توضیح |
 |---|---|
-| **تحلیلگر لغوی** | DFA دستی (directly-coded)، قاعده‌ی طولانی‌ترین تطبیق، اولویت کلمات کلیدی بر شناسه‌ها، ثبت نوع، لکسم و موقعیت (فایل، خط، ستون) برای هر توکن، پردازش escapeها |
-| **خطاهای لغوی** | توکن `INVALID` برای هر کاراکتر ناشناخته و ادامه‌ی تحلیل؛ تشخیص رشته‌ی بسته‌نشده، توضیح بلوکی بسته‌نشده، char خالی یا چندکاراکتری، عدد با پسوند حرفی (`12abc`) و سرریز ۶۴ بیتی |
-| **گرامر** | گرامر کامل B-Minor با EBNF، حذف بازگشت چپ، فاکتورگیری چپ و تحلیل FIRST/FOLLOW ([docs/02-grammar.md](docs/02-grammar.md)) |
-| **تحلیلگر نحوی** | Recursive-Descent از نوع LL(1) (فقط یک نقطه با LL(2))؛ تقدم و شرکت‌پذیری طبق جدول کتاب |
-| **AST** | گره‌های برگ و داخلی (`FuncDecl`، `IfStmt`، `BinaryExpr`، `CallExpr`، `ReturnStmt`، ...)، موقعیت در کد برای هر گره، فیلد نوع (فعلاً `null`)، خروجی متنی و Graphviz |
-| **بازیابی خطا** | Panic-Mode با نقاط همگام‌سازی `;` و `}` و کلمات کلیدی، به‌علاوه‌ی ترمیم در سطح عبارت برای `;` و `)` جاافتاده و جلوگیری از خطاهای آبشاری |
-| **رنگ‌آمیزی نحوی** | مبتنی بر AST: تشخیص نام تابع (تعریف/فراخوانی) از متغیر (تعریف/استفاده)، زیرخط قرمز برای خطاها |
-| **خروجی‌ها** | ترمینال ANSI (۲۵۶ یا ۱۶ رنگ) و فایل HTML/CSS مستقل بدون JavaScript |
-| **تست** | ۷۴ تست واحد، ۶ تست golden، تست fuzz؛ اجراشده با AddressSanitizer و UBSan |
+| Error | خطای برنامه |
+| Warning | هشدار |
+| Info | پیام اطلاع‌رسانی |
+| Note | توضیح تکمیلی |
 
-## ساخت پروژه
+نمونه پیام‌ها:
 
-پیش‌نیاز: یک کامپایلر C++17 (GCC 8+، Clang 7+ یا MSVC 2019+) و CMake 3.14 یا بالاتر.
+- Undefined Identifier
+- Duplicate Declaration
+- Assignment Type Mismatch
+- Return Type Mismatch
+- Argument Type Mismatch
+- Wrong Number of Arguments
+- Array Index Out of Bounds
+- Shadowing
+- Unused Variable
+- Uninitialized Variable
+
+خروجی ساختاریافته JSON شامل اطلاعاتی مانند موارد زیر است:
+
+- severity
+- phase
+- message
+- file
+- line
+- column
+- length
+
+## ۴. پیش‌نیازها
+
+- کامپایلر سازگار با C++17
+- CMake نسخه 3.14 یا بالاتر
+- Git برای مدیریت نسخه‌ها
+- Ninja در صورت استفاده از Ninja Generator
+
+پروژه به کتابخانه خارجی وابسته نیست.
+
+## ۵. ساخت پروژه
+
+### Linux و macOS
 
 ```bash
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build --output-on-failure    # اجرای همه‌ی تست‌ها
+ctest --test-dir build --output-on-failure
 ```
 
-بدون CMake (لینوکس/مک):
+### Windows با MSYS2 UCRT64
+
+نصب ابزارهای موردنیاز:
 
 ```bash
-make            # ساخت ./bminor
-make test       # تست‌های واحد + تست‌های golden
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-## نحوه‌ی استفاده
+ساخت پروژه:
 
+```bash
+cmake -S . -B build-phase2 -G Ninja
+cmake --build build-phase2
 ```
+
+اجرای تست‌ها:
+
+```bash
+ctest --test-dir build-phase2 --output-on-failure
+```
+
+اجرای مستقیم تست‌های واحد:
+
+```bash
+./build-phase2/bminor_tests.exe
+```
+
+### ساخت با Makefile
+
+```bash
+make
+make test
+```
+
+Makefile به‌روزرسانی شده است تا فایل‌های فاز دوم و تست‌های جدید را نیز شامل شود. اجرای مستقل این روش برای نسخه فعلی هنوز تأیید نشده است.
+
+## ۶. رابط خط فرمان
+
+```text
 bminor [options] <file.bminor | ->
-
-  --tokens             چاپ جریان توکن‌ها
-  --ast                چاپ درخت نحو انتزاعی
-  --ast-dot FILE       ذخیره‌ی AST با فرمت Graphviz DOT
-  --highlight          چاپ کد رنگ‌آمیزی‌شده در ترمینال (حالت پیش‌فرض)
-  --html FILE          ساخت صفحه‌ی HTML مستقل
-  -n, --line-numbers   شماره‌ی خط در خروجی ترمینال
-  --colors=256|16      پالت رنگ ANSI
-  --no-color           پیام‌های خطا بدون رنگ
-  -q, --quiet          چاپ‌نکردن پیام‌های خطا
 ```
 
-کد خروج: `0` بدون خطا، `1` وجود خطای لغوی یا نحوی، `2` خطای استفاده یا ورودی/خروجی.
+| Option | کاربرد |
+|---|---|
+| --tokens | نمایش توکن‌ها |
+| --ast | نمایش AST |
+| --ast-dot FILE | ذخیره AST با فرمت Graphviz |
+| --highlight | رنگ‌آمیزی نحوی |
+| --html FILE | تولید خروجی HTML |
+| --check | اجرای تحلیل معنایی |
+| --diagnostics-json | نمایش پیام‌ها در قالب JSON |
+| --complete OFFSET | پیشنهاد تکمیل خودکار |
+| --line-numbers | نمایش شماره خطوط |
+| --colors=256 | پالت ۲۵۶ رنگ |
+| --colors=16 | پالت ۱۶ رنگ |
+| --no-color | غیرفعال کردن رنگ |
+| --quiet | غیرفعال کردن چاپ پیام‌ها |
+| --help | نمایش راهنما |
+| --version | نمایش نسخه |
 
-### نمونه‌ها
+## ۷. نمونه‌های اجرا
+
+دستورات زیر برای محیط MSYS2 UCRT64 نوشته شده‌اند.
+
+### تحلیل لغوی
 
 ```bash
-./build/bminor examples/showcase.bminor                 # رنگ‌آمیزی در ترمینال
-./build/bminor -n --colors=16 examples/factorial.bminor
-./build/bminor --html showcase.html examples/showcase.bminor
-./build/bminor --ast examples/factorial.bminor
-./build/bminor --ast-dot ast.dot examples/factorial.bminor && dot -Tsvg ast.dot -o ast.svg
-./build/bminor --html errors.html examples/errors.bminor   # کد پر از خطا
+./build-phase2/bminor.exe --tokens examples/factorial.bminor
 ```
 
-برای ورودی زیر:
+### نمایش AST
+
+```bash
+./build-phase2/bminor.exe --ast examples/factorial.bminor
+```
+
+### تحلیل معنایی
+
+```bash
+./build-phase2/bminor.exe --check examples/factorial.bminor
+```
+
+### گزارش خطا به صورت JSON
+
+```bash
+./build-phase2/bminor.exe --diagnostics-json examples/errors.bminor
+```
+
+### تکمیل خودکار کد
+
+```bash
+./build-phase2/bminor.exe --complete 20 examples/factorial.bminor
+```
+
+### تولید HTML
+
+```bash
+./build-phase2/bminor.exe --html showcase.html examples/showcase.bminor
+```
+
+### دریافت ورودی از Standard Input
+
+```bash
+echo 'x: integer = 1; x: integer = 2;' | ./build-phase2/bminor.exe --check -
+```
+
+## ۸. نمونه خطاهای معنایی
+
+### تعریف تکراری
 
 ```c
-square: function integer ( x: integer ) = {
-    return x * x;   // x^2
+x: integer = 1;
+x: integer = 2;
+```
+
+پیام:
+
+```text
+duplicate or conflicting declaration: x
+```
+
+### شناسه تعریف‌نشده
+
+```c
+main: function integer () = {
+    return x;
 }
 ```
 
-خروجی `--tokens`:
+پیام:
 
-```
-LOC       CATEGORY    KIND           LEXEME
-1:1       IDENT       IDENT          square
-1:7       DELIMITER   COLON          :
-1:9       KEYWORD     KW_FUNCTION    function
-1:18      KEYWORD     KW_INTEGER     integer
-...
-2:21      COMMENT     LINE_COMMENT   // x^2
-3:1       DELIMITER   RBRACE         }
-4:1       EOF         EOF
+```text
+undefined identifier: x
 ```
 
-خروجی `--ast` (همان قالب مثال صورت پروژه):
+### ناسازگاری نوع
 
-```
-Program
-  decls[0]: FuncDecl(name='square', loc=1:1)
-    returnType: TypeSpec(integer, loc=1:18)
-    params[0]: Param(name='x', loc=1:28)
-      type: TypeSpec(integer, loc=1:31)
-    body: Block(loc=1:43)
-      stmts[0]: ReturnStmt(loc=2:5)
-        value: BinaryExpr(op='*', loc=2:12)
-          left: Identifier(name='x', loc=2:12)
-          right: Identifier(name='x', loc=2:16)
+```c
+main: function integer () = {
+    x: integer = 10;
+    x = true;
+    return x;
+}
 ```
 
-و برای یک برنامه‌ی دارای خطا، همه‌ی خطاها گزارش می‌شوند و تحلیل متوقف نمی‌شود:
+پیام:
 
-```
-e.bminor:2:19: error: [syntax] expected ';' after the declaration of 'x', found identifier 'y'
-  2 |     x: integer = 5
-    |                   ^
-e.bminor:3:13: error: [syntax] expected an expression, found '*'
-  3 |     y = x + * 2;
-    |             ^
-2 error(s), 0 warning(s)
+```text
+assignment type mismatch: integer and boolean
 ```
 
-## ساختار پروژه
+### متغیر بدون مقدار اولیه
 
-```
-src/
-  common/      source.*        فایل منبع و موقعیت (خط/ستون/آفست)
-               diagnostics.*   جمع‌آوری و چاپ خطاها (بدون توقف برنامه)
-  lexer/       token.*         انواع توکن، دسته‌ها و جدول کلمات کلیدی
-               lexer.*         تحلیلگر لغوی (DFA دستی)
-  ast/         ast.*           گره‌های AST و الگوی Visitor
-               ast_printer.*   خروجی متنی و Graphviz
-  parser/      parser.*        تحلیلگر نحوی بازگشتی نزولی + Panic-Mode
-  highlight/   highlighter.*   دسته‌بندی رنگ‌ها بر اساس توکن + AST + خطاها
-               ansi_renderer.* خروجی ترمینال
-               html_renderer.* خروجی HTML/CSS
-  main.cpp                     رابط خط فرمان
-tests/         تست‌های واحد، fuzz و golden
-examples/      برنامه‌های نمونه (صحیح و دارای خطا)
-docs/          مستندات طراحی
+```c
+main: function integer () = {
+    x: integer;
+    return x;
+}
 ```
 
-هر مرحله فقط به مرحله‌ی قبل وابسته است: Lexer چیزی از Parser نمی‌داند، Parser فقط `Token` را می‌شناسد، و Highlighter فقط توکن‌ها، AST و فهرست خطاها را می‌خواند. همه‌ی بخش‌ها در کتابخانه‌ی `bminor_core` هستند و برنامه‌ی خط فرمان و تست‌ها هر دو از همان کتابخانه استفاده می‌کنند.
+پیام:
 
-## مستندات
+```text
+variable may be uninitialized: x
+```
 
-1. [مشخصات لغوی: عبارات منظم، DFA، طولانی‌ترین تطبیق و اولویت](docs/01-lexical-spec.md)
-2. [گرامر EBNF، حذف بازگشت چپ و تحلیل LL(1)](docs/02-grammar.md)
-3. [طراحی AST](docs/03-ast.md)
-4. [مدیریت و بازیابی خطا](docs/04-error-handling.md)
-5. [رنگ‌آمیزی نحوی و قالب‌های خروجی](docs/05-highlighting.md)
-6. [تست‌ها](docs/06-testing.md)
+### متغیر استفاده‌نشده
 
-## تصمیم‌های مهم درباره‌ی زبان
+```c
+main: function integer () = {
+    x: integer = 10;
+    return 0;
+}
+```
 
-مشخصات کتاب در چند جا دقیق نیست. تصمیم‌های این پیاده‌سازی (با دلیل، در مستندات):
+پیام:
 
-- عدد صحیح فقط `[0-9]+` است و علامت منفی همیشه عملگر یکانی است؛ وگرنه `x-1` به‌اشتباه `x` و `-1` توکن می‌شد.
-- طبق جدول کتاب، `-` و `!` یکانی از `^` قوی‌ترند (`-x^2` یعنی `(-x)^2`) و `^` راست‌به‌چپ است.
-- `&&` از `||` قوی‌تر است، چون کتاب می‌گوید تقدم عملگرها مثل C است.
-- escapeها طبق کتاب: فقط `\n` و `\0` خاص‌اند و `\x` یعنی خود `x`. برای `\t` و موارد مشابه یک warning داده می‌شود.
-- `while` کلمه‌ی رزرو است ولی دستور زبان نیست. Parser خطا می‌دهد ولی آن را مثل `for(;cond;)` تحلیل می‌کند تا بقیه‌ی تابع از دست نرود.
-- طول شناسه و رشته حداکثر ۲۵۶ کاراکتر است (طبق کتاب).
+```text
+unused variable: x
+```
 
-بررسی‌های وابسته به متن (تطابق نوع‌ها، ثابت‌بودن مقداردهی سراسری، `void` فقط برای نوع بازگشتی و ...) عمداً به فاز دوم (تحلیل معنایی) سپرده شده‌اند.
+## ۹. ساختار پروژه
+
+```text
+bminor-ide/
+|
+|-- src/
+|   |-- common/
+|   |-- lexer/
+|   |-- parser/
+|   |-- ast/
+|   |-- highlight/
+|   |
+|   |-- semantic/
+|   |   |-- semantic_type.hpp
+|   |   |-- symbol_table.hpp
+|   |   |-- resolver.hpp
+|   |   |-- resolver.cpp
+|   |   |-- type_checker.hpp
+|   |   |-- type_checker.cpp
+|   |
+|   |-- intellisense/
+|   |   |-- completion.hpp
+|   |   |-- completion.cpp
+|   |
+|   |-- main.cpp
+|
+|-- tests/
+|   |-- golden/
+|   |-- test_framework.hpp
+|   |-- test_helpers.hpp
+|   |-- test_main.cpp
+|   |-- test_lexer.cpp
+|   |-- test_parser.cpp
+|   |-- test_highlighter.cpp
+|   |-- test_robustness.cpp
+|   |-- test_symbol_table.cpp
+|   |-- test_resolver.cpp
+|   |-- test_type_checker.cpp
+|   |-- test_completion.cpp
+|   |-- test_diagnostics.cpp
+|
+|-- examples/
+|-- docs/
+|-- CMakeLists.txt
+|-- Makefile
+|-- README.md
+```
+
+تمام بخش‌های اصلی در کتابخانه bminor_core قرار دارند و رابط خط فرمان و تست‌ها از این کتابخانه استفاده می‌کنند.
+
+## ۱۰. تست و اعتبارسنجی
+
+تست‌های فاز اول حفظ شده‌اند و ۴۰ تست واحد جدید برای فاز دوم اضافه شده است.
+
+| بخش | تعداد تست واحد |
+|---|---:|
+| تست‌های فاز اول | 74 |
+| Symbol Table | 5 |
+| Name Resolution | 8 |
+| Type Checking | 13 |
+| Auto-Completion | 7 |
+| Diagnostics | 7 |
+| مجموع | 114 |
+
+نتیجه اجرای تست‌های واحد در Windows و MSYS2 UCRT64:
+
+```text
+114/114 tests passed, 0 failed check(s)
+```
+
+نتیجه اجرای CTest:
+
+```text
+100% tests passed, 0 tests failed out of 7
+```
+
+CTest شامل یک گروه تست واحد و شش تست Golden است.
+
+این نتایج مربوط به تست‌های موجود در پروژه هستند و به معنای پوشش تمام حالت‌های ممکن زبان نیستند.
+
+
+## ۱۱. مستندات طراحی
+
+### Phase 1
+
+1. [Lexical Specification](docs/01-lexical-spec.md)
+2. [Grammar](docs/02-grammar.md)
+3. [AST Design](docs/03-ast.md)
+4. [Error Handling](docs/04-error-handling.md)
+5. [Syntax Highlighting](docs/05-highlighting.md)
+6. [Testing](docs/06-testing.md)
+
+### Phase 2
+
+7. [Symbol Table and Scope](docs/07-symbol-table.md)
+8. [Name Resolution](docs/08-name-resolution.md)
+9. [Type Checking](docs/09-type-checking.md)
+10. [Code Completion](docs/10-code-completion.md)
+11. [Semantic Diagnostics](docs/11-semantic-diagnostics.md)
+
+
+## ۱۲. تصمیم‌های طراحی زبان
+
+- علامت منفی به عنوان عملگر یکانی تحلیل می‌شود.
+- عملگر توان راست‌به‌چپ است.
+- تقدم عملگرهای منطقی مطابق مشخصات زبان در نظر گرفته شده است.
+- while کلمه رزروشده است، اما در دستور زبان B-Minor پشتیبانی نمی‌شود.
+- طول شناسه و رشته طبق مشخصات فاز اول محدود شده است.
+- تحلیل نحوی و تحلیل معنایی در مراحل جداگانه انجام می‌شوند.
+- اطلاعات نوع در فاز دوم به گره‌های AST اضافه می‌شود.
+- جدول نمادها مبنای تحلیل شناسه‌ها و تکمیل خودکار کد است.
+
+## ۱۳. محدودیت‌های فعلی
+
+- تحلیل مقداردهی اولیه متغیرها مبتنی بر پیمایش AST است و تحلیل کامل جریان کنترل انجام نمی‌دهد.
+- بررسی استفاده‌نشدن و مقداردهی اولیه عمدتاً بر متغیرهای محلی متمرکز است.
+- بررسی محدوده آرایه‌ها برای همه عبارت‌های قابل محاسبه در زمان کامپایل انجام نمی‌شود.
+- تشخیص نوع مورد انتظار در تکمیل خودکار بر اساس قواعد زمینه‌ای فعلی است.
+- پیشنهاد انواع داده در همه موقعیت‌ها به صورت کامل محدود نشده است.
+- پروژه بر بخش Front-End متمرکز است و تولید کد ماشین در محدوده پیاده‌سازی فعلی قرار ندارد.
+
+## ۱۴. مدیریت نسخه
+
+توسعه پروژه با Git انجام شده است.
+
+نسخه پایه فاز اول با برچسب phase1-final مشخص شده است و قابلیت‌های فاز دوم از طریق Commitهای جداگانه به پروژه اضافه شده‌اند.
+
+Repository:
+
+https://github.com/ZahraAbagheri/bminor-ide
