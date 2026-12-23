@@ -13,7 +13,7 @@
 
 namespace bminor {
 
-enum class Severity { Note, Warning, Error };
+enum class Severity { Note, Info, Warning, Error };
 enum class Phase { Lexical, Syntax, Semantic, Driver };
 
 const char* severityName(Severity s);
@@ -46,6 +46,10 @@ public:
     void warning(Phase phase, SourceLoc loc, uint32_t length, std::string message) {
         report(Severity::Warning, phase, loc, length, std::move(message));
     }
+    void info(Phase phase, SourceLoc loc, uint32_t length, std::string message) {
+        report(Severity::Info, phase, loc, length, std::move(message));
+    }
+    void printJson(std::ostream& os) const;
     /// Attaches a note ("opened here", ...) to the most recently stored diagnostic.
     void addNote(SourceLoc loc, std::string message);
 

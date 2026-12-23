@@ -10,7 +10,10 @@ CPPFLAGS += -Isrc
 CORE_SRC := src/common/source.cpp src/common/diagnostics.cpp \
             src/lexer/token.cpp src/lexer/lexer.cpp \
             src/ast/ast.cpp src/ast/ast_printer.cpp \
-            src/parser/parser.cpp \
+                        src/parser/parser.cpp \
+            src/semantic/resolver.cpp \
+            src/semantic/type_checker.cpp \
+            src/intellisense/completion.cpp \
             src/highlight/highlighter.cpp src/highlight/ansi_renderer.cpp src/highlight/html_renderer.cpp
 TEST_SRC := tests/test_main.cpp tests/test_lexer.cpp tests/test_parser.cpp \
             tests/test_highlighter.cpp tests/test_robustness.cpp

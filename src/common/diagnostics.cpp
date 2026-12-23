@@ -18,7 +18,7 @@ const char* severityColor(Severity s) {
     switch (s) {
         case Severity::Error: return kRed;
         case Severity::Warning: return kMagenta;
-        case Severity::Note: return kCyan;
+        case Severity::Note: case Severity::Info: return kCyan;
     }
     return kBold;
 }
@@ -86,6 +86,7 @@ void printSnippet(std::ostringstream& out, const SourceLoc& loc, uint32_t length
 const char* severityName(Severity s) {
     switch (s) {
         case Severity::Note: return "note";
+        case Severity::Info: return "info";
         case Severity::Warning: return "warning";
         case Severity::Error: return "error";
     }
@@ -164,4 +165,31 @@ void DiagnosticEngine::print(std::ostream& os, bool color) const {
     }
 }
 
+namespace {
+void jsonString(std::ostream& os, const std::string& value) {
+    static const char hex[] = "0123456789abcdef";
+    os << '"';
+    for (unsigned char c : value) {
+        if (c == '"' || c == '\\') os << '\\' << static_cast<char>(c);
+        else if (c < 32) os << "\\u00" << hex[c >> 4] << hex[c & 15];
+        else os << static_cast<char>(c);
+    }
+    os << '"';
+}
+}
+void DiagnosticEngine::printJson(std::ostream& os) const {
+    os << '[';
+    bool first = true;
+    for (const auto& d : diags_) {
+        if (!first) os << ',';
+        first = false;
+        os << "{\"severity\":"; jsonString(os, severityName(d.severity));
+        os << ",\"phase\":"; jsonString(os, phaseName(d.phase));
+        os << ",\"message\":"; jsonString(os, d.message);
+        os << ",\"file\":"; jsonString(os, d.loc.file ? d.loc.file->name() : "");
+        os << ",\"line\":" << d.loc.line << ",\"column\":" << d.loc.column
+           << ",\"length\":" << d.length << '}';
+    }
+    os << "]\n";
+}
 }  // namespace bminor

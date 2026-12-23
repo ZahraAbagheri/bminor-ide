@@ -30,6 +30,9 @@ add_library(bminor_core STATIC
   src/ast/ast.cpp
   src/ast/ast_printer.cpp
   src/parser/parser.cpp
+  src/semantic/resolver.cpp
+  src/semantic/type_checker.cpp
+  src/intellisense/completion.cpp
   src/highlight/highlighter.cpp
   src/highlight/ansi_renderer.cpp
   src/highlight/html_renderer.cpp

@@ -27,12 +27,15 @@
 #include "highlight/html_renderer.hpp"
 #include "lexer/lexer.hpp"
 #include "parser/parser.hpp"
+#include "semantic/type_checker.hpp"
+#include "intellisense/completion.hpp"
+#include <limits>
 
 using namespace bminor;
 
 namespace {
 
-constexpr const char* kVersion = "bminor-ide 1.0.0 (phase 1)";
+constexpr const char* kVersion = "bminor-ide 2.0.0 (phase 2)";
 
 constexpr const char* kUsage = R"(Usage: bminor [options] <file.bminor | ->
 
@@ -45,6 +48,10 @@ Output modes (can be combined; --highlight is the default when none is given):
   --ast-dot FILE       write the AST in Graphviz DOT format
   --highlight          print the source with ANSI colors
   --html FILE          write a standalone highlighted HTML page
+
+  --check              run semantic analysis
+  --diagnostics-json   run analysis and print JSON diagnostics
+  --complete OFFSET    suggest completions at byte offset (zero-based)
 
 Options:
   -n, --line-numbers   line numbers in --highlight output (HTML always has them)
@@ -59,6 +66,10 @@ Exit status: 0 no errors, 1 lexical/syntax errors found, 2 usage or I/O error.
 
 struct Options {
     std::string input;
+    bool check = false;
+    bool json = false;
+    bool completion = false;
+    uint32_t offset = 0;
     bool tokens = false;
     bool ast = false;
     bool highlight = false;
@@ -87,6 +98,14 @@ int parseArgs(int argc, char** argv, Options& o) {
         } else if (a == "--version") {
             std::cout << kVersion << '\n';
             return -1;
+        } else if (a == "--check") {
+            o.check = true;
+        } else if (a == "--diagnostics-json") {
+            o.check = o.json = true;
+        } else if (a == "--complete") {
+            auto v = needValue("--complete");
+            try { size_t n=0; auto x=std::stoull(v,&n); if(n!=v.size() || x>std::numeric_limits<uint32_t>::max()) return 2; o.offset=static_cast<uint32_t>(x); } catch(...) { return 2; }
+            o.completion = o.check = true;
         } else if (a == "--tokens") {
             o.tokens = true;
         } else if (a == "--ast") {
@@ -123,7 +142,7 @@ int parseArgs(int argc, char** argv, Options& o) {
         std::cerr << kUsage;
         return 2;
     }
-    if (!o.tokens && !o.ast && !o.highlight && o.dotPath.empty() && o.htmlPath.empty()) o.highlight = true;
+    if (!o.check && !o.tokens && !o.ast && !o.highlight && o.dotPath.empty() && o.htmlPath.empty()) o.highlight = true;
     return 0;
 }
 
@@ -158,6 +177,26 @@ int main(int argc, char** argv) {
 
     // 2. Syntax analysis -> AST (the parser ignores comments and INVALID tokens).
     std::unique_ptr<ast::Program> program = parse(tokens, diags);
+    Resolver resolver(diags);
+    if (opt.check) {
+        program->accept(resolver);
+        TypeChecker checker(diags);
+        program->accept(checker);
+    }
+    if (opt.completion) {
+        if (opt.offset > source->text().size()) { std::cerr << "invalid completion offset\n"; return 2; }
+        const Scope* scope = &resolver.table.global();
+        uint32_t best = 0;
+        for (const auto& entry : resolver.scopes) {
+            auto block = dynamic_cast<const ast::Block*>(entry.first);
+            if (block && block->loc.offset <= opt.offset && (!block->endLoc.valid() || opt.offset <= block->endLoc.offset) && block->loc.offset >= best) {
+                best = block->loc.offset; scope = entry.second;
+            }
+        }
+        auto context = completionContext(std::string_view(source->text()).substr(0,opt.offset), *scope);
+        for (const auto& item : complete(*scope,context,opt.offset))
+            std::cout << item.name << '\t' << item.kind << '\t' << item.type << '\n';
+    }
     diags.sortByLocation();
 
     // 3. Outputs.
@@ -188,7 +227,8 @@ int main(int argc, char** argv) {
     }
     std::cout.flush();
 
-    if (!opt.quiet) {
+    if (opt.json) diags.printJson(std::cout);
+    if (!opt.quiet && !opt.json) {
         bool color = opt.diagColor == 1 || (opt.diagColor == -1 && BMINOR_ISATTY(BMINOR_FILENO(stderr)));
         diags.print(std::cerr, color);
     }

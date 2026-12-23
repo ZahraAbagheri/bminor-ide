@@ -1,0 +1,28 @@
+#include "semantic/type_checker.hpp"
+namespace bminor {
+using namespace ast;
+using K=SemanticKind;
+static TypePtr ty(K k){return SemanticType::primitive(k);}
+static bool bad(TypePtr t){return !t||t->kind==K::Error;}
+void TypeChecker::error(Node& n,const std::string& m){diag.error(Phase::Semantic,n.loc,1,m);}
+TypePtr TypeChecker::check(Node* n){if(!n)return ty(K::Error);n->accept(*this);return n->type?n->type:ty(K::Error);}
+bool TypeChecker::compatible(TypePtr a,TypePtr b){if(bad(a)||bad(b))return true;if(a->kind==K::Array&&b->kind==K::Array)return (!a->size||a->size==b->size)&&compatible(a->element,b->element);return sameType(a,b);}
+bool TypeChecker::require(Node& n,TypePtr t,K k){if(bad(t))return false;if(t->kind==k)return true;error(n,"expected "+ty(k)->str()+", got "+t->str());return false;}
+bool TypeChecker::lvalue(Expr* e){return e&&(e->kind==NodeKind::Identifier||e->kind==NodeKind::IndexExpr)&&e->type&&e->type->kind!=K::Function&&e->type->kind!=K::Void;}
+void TypeChecker::initializer(Expr* e,TypePtr t){if(!e)return;if(auto list=dynamic_cast<InitList*>(e)){if(bad(t)||t->kind!=K::Array){error(*e,"initializer list requires array type");for(auto& x:list->elements)check(x.get());return;}if(t->size&&*t->size!=static_cast<long long>(list->elements.size()))error(*e,"array initializer length mismatch");for(auto& x:list->elements)initializer(x.get(),t->element);e->type=t;return;}auto actual=check(e);if(!compatible(t,actual))error(*e,"initializer type mismatch: expected "+t->str()+", got "+actual->str());}
+void TypeChecker::visit(TypeSpec& n){n.type=Resolver::convert(&n);if(n.arraySize){require(*n.arraySize,check(n.arraySize.get()),K::Integer);if(auto p=dynamic_cast<IntLiteral*>(n.arraySize.get());p&&p->value<=0)error(n,"array size must be positive");}if(n.element){check(n.element.get());if(n.element->type->kind==K::Void)error(n,"array element cannot be void");}}
+void TypeChecker::visit(VarDecl& n){auto t=check(n.declType.get());n.type=t;if(t->kind==K::Void)error(n,"variable cannot have void type");initializer(n.init.get(),t);}
+void TypeChecker::visit(Param& n){n.type=check(n.declType.get());if(n.type->kind==K::Void)error(n,"parameter cannot have void type");}
+void TypeChecker::visit(FuncDecl& n){auto old=result;result=check(n.returnType.get());for(auto& p:n.params)check(p.get());walk(n.body.get());result=old;}
+void TypeChecker::visit(IntLiteral& n){n.type=ty(K::Integer);} void TypeChecker::visit(CharLiteral& n){n.type=ty(K::Char);} void TypeChecker::visit(StringLiteral& n){n.type=ty(K::String);} void TypeChecker::visit(BoolLiteral& n){n.type=ty(K::Boolean);}
+void TypeChecker::visit(BinaryExpr& n){auto a=check(n.left.get()),b=check(n.right.get());n.type=ty(K::Error);if(bad(a)||bad(b))return;switch(n.op){case BinaryOp::And:case BinaryOp::Or:if(a->kind==K::Boolean&&b->kind==K::Boolean){n.type=ty(K::Boolean);return;}break;case BinaryOp::Eq:case BinaryOp::Ne:if(sameType(a,b)&&(a->kind==K::Integer||a->kind==K::Boolean||a->kind==K::Char||a->kind==K::String)){n.type=ty(K::Boolean);return;}break;case BinaryOp::Lt:case BinaryOp::Le:case BinaryOp::Gt:case BinaryOp::Ge:if(sameType(a,b)&&(a->kind==K::Integer||a->kind==K::Char)){n.type=ty(K::Boolean);return;}break;default:if(a->kind==K::Integer&&b->kind==K::Integer){n.type=ty(K::Integer);return;}}error(n,"invalid operands for "+std::string(binaryOpSpelling(n.op))+": "+a->str()+", "+b->str());}
+void TypeChecker::visit(UnaryExpr& n){auto t=check(n.operand.get());auto k=n.op==UnaryOp::Not?K::Boolean:K::Integer;n.type=require(n,t,k)?ty(k):ty(K::Error);}
+void TypeChecker::visit(PostfixExpr& n){auto t=check(n.operand.get());n.type=ty(K::Error);if(bad(t))return;if(!lvalue(n.operand.get()))error(n,"postfix operand must be assignable");else if(require(n,t,K::Integer))n.type=t;}
+void TypeChecker::visit(AssignExpr& n){auto a=check(n.target.get()),b=check(n.value.get());n.type=ty(K::Error);if(bad(a)||bad(b))return;if(!lvalue(n.target.get()))error(n,"assignment target is not assignable");else if(!compatible(a,b))error(n,"assignment type mismatch: "+a->str()+" and "+b->str());else n.type=a;}
+void TypeChecker::visit(IndexExpr& n){auto a=check(n.array.get()),i=check(n.index.get());n.type=ty(K::Error);bool ok=require(n,i,K::Integer);if(bad(a))return;if(a->kind!=K::Array)error(n,"indexing requires an array");else if(ok){n.type=a->element;if(auto p=dynamic_cast<IntLiteral*>(n.index.get());p&&(p->value<0||(a->size&&p->value>=*a->size)))error(n,"array index out of bounds");}}
+void TypeChecker::visit(CallExpr& n){auto f=check(n.callee.get());std::vector<TypePtr> args;for(auto& a:n.args)args.push_back(check(a.get()));n.type=ty(K::Error);if(bad(f))return;if(f->kind!=K::Function){error(n,"called expression is not a function");return;}if(args.size()!=f->parameters.size())error(n,"wrong number of arguments");for(size_t i=0;i<args.size()&&i<f->parameters.size();++i)if(!compatible(f->parameters[i],args[i]))error(*n.args[i],"argument type mismatch");n.type=f->result;}
+void TypeChecker::visit(IfStmt& n){require(n,check(n.cond.get()),K::Boolean);walk(n.thenStmt.get());walk(n.elseStmt.get());}
+void TypeChecker::visit(ForStmt& n){walk(n.init.get());if(n.cond)require(n,check(n.cond.get()),K::Boolean);walk(n.step.get());walk(n.body.get());}
+void TypeChecker::visit(ReturnStmt& n){auto t=n.value?check(n.value.get()):ty(K::Void);if(!result)error(n,"return outside function");else if(!compatible(result,t)||(n.value&&result->kind==K::Void))error(n,"return type mismatch: expected "+result->str());}
+void TypeChecker::visit(PrintStmt& n){for(auto& a:n.args){auto t=check(a.get());if(!bad(t)&&(t->kind==K::Void||t->kind==K::Array||t->kind==K::Function))error(*a,"invalid print argument");}}
+}
