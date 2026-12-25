@@ -1,4 +1,4 @@
-﻿#include "intellisense/completion.hpp"
+#include "intellisense/completion.hpp"
 
 #include <cctype>
 #include <unordered_set>
@@ -132,15 +132,15 @@ CompletionContext completionContext(std::string_view text, const Scope& scope) {
             if (callee && callee->signature &&
                 callee->signature->kind == SemanticKind::Function &&
                 argument < callee->signature->parameters.size()) {
-Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  context.expected = callee->signature->parameters[argument];
-Â Â Â Â Â Â Â Â Â Â Â  }
-Â Â Â Â Â Â Â Â Â Â Â  break;
-Â Â Â Â Â Â Â  } else if (ch == ',' && depth == 0) {
-Â Â Â Â Â Â Â Â Â Â Â  ++argument;
-Â Â Â Â Â Â Â  }
-Â Â Â  }
+                context.expected = callee->signature->parameters[argument];
+            }
+            break;
+        } else if (ch == ',' && depth == 0) {
+            ++argument;
+        }
+    }
 
-Â Â Â  return context;
+    return context;
 }
 
 std::vector<CompletionItem> complete(const Scope& scope,
