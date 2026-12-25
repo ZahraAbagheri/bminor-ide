@@ -18,6 +18,7 @@ CORE_SRC := src/common/source.cpp \
             src/semantic/resolver.cpp \
             src/semantic/type_checker.cpp \
             src/intellisense/completion.cpp \
+            src/intellisense/hover.cpp \
             src/highlight/highlighter.cpp \
             src/highlight/ansi_renderer.cpp \
             src/highlight/html_renderer.cpp
@@ -31,6 +32,7 @@ TEST_SRC := tests/test_main.cpp \
             tests/test_resolver.cpp \
             tests/test_type_checker.cpp \
             tests/test_completion.cpp \
+            tests/test_hover.cpp \
             tests/test_diagnostics.cpp
 
 OBJDIR   := out

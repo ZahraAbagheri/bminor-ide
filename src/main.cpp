@@ -29,6 +29,7 @@
 #include "parser/parser.hpp"
 #include "semantic/type_checker.hpp"
 #include "intellisense/completion.hpp"
+#include "intellisense/hover.hpp"
 #include <limits>
 
 using namespace bminor;
@@ -192,14 +193,8 @@ int main(int argc, char** argv) {
         if (opt.offset > source->text().size()) { std::cerr << "invalid source offset\n"; return 2; }
     }
     if (opt.hover) {
-        bool found = false;
-        for (const auto& entry : resolver.bindings) {
-            const auto* id = dynamic_cast<const ast::Identifier*>(entry.first);
-            const Symbol* symbol = entry.second;
-            if (!id || !symbol) continue;
-            const uint32_t begin = id->loc.offset;
-            const uint32_t end = begin + static_cast<uint32_t>(id->name.size());
-            if (opt.offset < begin || opt.offset > end) continue;
+        const Symbol* symbol = symbolAt(resolver, opt.offset);
+        if (symbol) {
             const char* kind = symbol->kind == SymbolKind::Function ? "function" :
                                symbol->kind == SymbolKind::Parameter ? "parameter" : "variable";
             std::cout << "name: " << symbol->name << '\n'
@@ -209,10 +204,9 @@ int main(int argc, char** argv) {
             if (symbol->kind == SymbolKind::Function)
                 std::cout << "signature: " << (symbol->signature ? symbol->signature->str() : "<unknown>") << '\n';
             std::cout << "references: " << symbol->references.size() << '\n';
-            found = true;
-            break;
+        } else {
+            std::cout << "no symbol at the requested offset\n";
         }
-        if (!found) std::cout << "no symbol at the requested offset\n";
     }
     if (opt.completion) {
         const Scope* scope = &resolver.table.global();

@@ -33,6 +33,7 @@ add_library(bminor_core STATIC
   src/semantic/resolver.cpp
   src/semantic/type_checker.cpp
   src/intellisense/completion.cpp
+  src/intellisense/hover.cpp
   src/highlight/highlighter.cpp
   src/highlight/ansi_renderer.cpp
   src/highlight/html_renderer.cpp
@@ -59,6 +60,7 @@ if(BMINOR_BUILD_TESTS)
     tests/test_resolver.cpp
     tests/test_type_checker.cpp
     tests/test_completion.cpp
+    tests/test_hover.cpp
     tests/test_diagnostics.cpp
   )
   target_link_libraries(bminor_tests PRIVATE bminor_core)
