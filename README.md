@@ -151,6 +151,8 @@ Highlighter ----> ANSI / HTML
 - حذف نمادهای خارج از محدوده
 - پیشنهاد انواع داده
 - اولویت‌بندی بر اساس نوع مورد انتظار
+- تشخیص موقعیت مکان‌نما در Comment، String و Character Literal و توقف پیشنهاد در این بخش‌ها
+- پیشنهاد نوع متناسب با محل اعلان، نوع بازگشتی و نوع عنصر آرایه
 - استفاده از اطلاعات امضای توابع
 - ارائه پیشنهاد در نمونه‌هایی از کد ناقص
 
@@ -316,7 +318,7 @@ bminor [options] <file.bminor | ->
 ./build-phase2/bminor.exe --hover 42 examples/factorial.bminor
 ```
 
-خروجی شامل نام، دسته نماد، نوع، محل اعلان، امضای تابع (در صورت وجود) و تعداد ارجاعات است.
+خروجی شامل نام، دسته نماد، نوع، محل اعلان، امضای تابع (در صورت وجود) و تعداد ارجاعات است. بازه شناسه به‌صورت نیمه‌باز در نظر گرفته می‌شود؛ یعنی Offset باید از ابتدای شناسه تا قبل از بایت انتهایی آن باشد.
 
 ### تولید HTML
 
@@ -428,6 +430,8 @@ bminor-ide/
 |   |-- intellisense/
 |   |   |-- completion.hpp
 |   |   |-- completion.cpp
+|   |   |-- hover.hpp
+|   |   |-- hover.cpp
 |   |
 |   |-- main.cpp
 |
@@ -444,6 +448,7 @@ bminor-ide/
 |   |-- test_resolver.cpp
 |   |-- test_type_checker.cpp
 |   |-- test_completion.cpp
+|   |-- test_hover.cpp
 |   |-- test_diagnostics.cpp
 |
 |-- examples/
@@ -457,7 +462,7 @@ bminor-ide/
 
 ## ۱۰. تست و اعتبارسنجی
 
-تست‌های فاز اول حفظ شده‌اند و ۴۶ تست واحد برای قابلیت‌های فاز دوم و اصلاحات جدید در نظر گرفته شده است.
+تست‌های فاز اول حفظ شده‌اند و ۵۸ تست واحد برای قابلیت‌های فاز دوم و اصلاحات جدید در نظر گرفته شده است.
 
 | بخش | تعداد تست واحد |
 |---|---:|
@@ -465,14 +470,15 @@ bminor-ide/
 | Symbol Table | 5 |
 | Name Resolution | 12 |
 | Type Checking | 15 |
-| Auto-Completion | 7 |
+| Auto-Completion | 15 |
+| Hover | 4 |
 | Diagnostics | 7 |
-| مجموع | 120 |
+| مجموع | 132 |
 
 نتیجه اجرای تست‌های واحد پس از اصلاحات:
 
 ```text
-120/120 tests passed, 0 failed check(s)
+132/132 tests passed, 0 failed check(s)
 ```
 
 نتیجه اجرای CTest:
