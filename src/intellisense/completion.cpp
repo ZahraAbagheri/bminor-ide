@@ -1,4 +1,4 @@
-#include "intellisense/completion.hpp"
+﻿#include "intellisense/completion.hpp"
 
 #include <cctype>
 #include <unordered_set>
@@ -90,11 +90,24 @@ CompletionContext completionContext(std::string_view text, const Scope& scope) {
     trim(beforePrefix);
 
     context.typePosition = !beforePrefix.empty() && beforePrefix.back() == ':';
-    if (!context.typePosition) {
+    if (context.typePosition) {
+        context.functionTypeAllowed = true;
+    } else {
         std::size_t wordStart = beforePrefix.size();
         while (wordStart && ident(beforePrefix[wordStart - 1])) --wordStart;
         const auto word = beforePrefix.substr(wordStart);
         context.typePosition = word == "function";
+    }
+
+    // A type may follow the closing bracket of an array type, e.g.
+    // "values: array[] " or "values: array[10] ".
+    if (!context.typePosition && !beforePrefix.empty() &&
+        beforePrefix.back() == ']') {
+        std::size_t arrayStart = beforePrefix.rfind("array");
+        if (arrayStart != std::string_view::npos &&
+            beforePrefix.substr(arrayStart).find('[') != std::string_view::npos) {
+            context.typePosition = true;
+        }
     }
 
     // Find the innermost call whose argument list contains the cursor.
@@ -119,66 +132,69 @@ CompletionContext completionContext(std::string_view text, const Scope& scope) {
             if (callee && callee->signature &&
                 callee->signature->kind == SemanticKind::Function &&
                 argument < callee->signature->parameters.size()) {
-                context.expected = callee->signature->parameters[argument];
-            }
-            break;
-        } else if (ch == ',' && depth == 0) {
-            ++argument;
-        }
-    }
+Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  context.expected = callee->signature->parameters[argument];
+Â Â Â Â Â Â Â Â Â Â Â  }
+Â Â Â Â Â Â Â Â Â Â Â  break;
+Â Â Â Â Â Â Â  } else if (ch == ',' && depth == 0) {
+Â Â Â Â Â Â Â Â Â Â Â  ++argument;
+Â Â Â Â Â Â Â  }
+Â Â Â  }
 
-    return context;
+Â Â Â  return context;
 }
 
 std::vector<CompletionItem> complete(const Scope& scope,
-                                     const CompletionContext& context,
-                                     uint32_t offset) {
-    std::vector<CompletionItem> out;
-    if (context.inComment || context.inString) return out;
+                                     const CompletionContext& context,
+                                     uint32_t offset) {
+    std::vector<CompletionItem> out;
+    if (context.inComment || context.inString) return out;
 
-    const auto matches = & {
-        return name.compare(0, context.prefix.size(), context.prefix) == 0;
-    };
+    const auto matches = [&](const std::string& name) {
+        return name.compare(0, context.prefix.size(), context.prefix) == 0;
+    };
 
-    if (context.typePosition) {
-        for (const char* name : {"integer", "boolean", "char", "string",
-                                 "array", "function", "void"}) {
-            if (matches(name)) out.push_back({name, "type", name, 0});
-        }
-    } else {
-        std::unordered_set<std::string> seen;
-        int distance = 0;
-        for (auto current = &scope; current; current = current->parent, ++distance) {
-            for (const auto& entry : current->symbols) {
-                const auto& symbol = *entry.second;
-                if (current->parent &&
-                    symbol.kind != SymbolKind::Parameter &&
-                    symbol.definition_loc.offset > offset) {
-                    continue;
-                }
-                if (!seen.insert(symbol.name).second || !matches(symbol.name)) continue;
+    if (context.typePosition) {
+        for (const char* name : {"integer", "boolean", "char", "string",
+                                 "void", "array"}) {
+            if (matches(name)) out.push_back({name, "type", name, 0});
+        }
+        if (context.functionTypeAllowed && matches("function")) {
+            out.push_back({"function", "type", "function", 0});
+        }
+    } else {
+        std::unordered_set<std::string> seen;
+        int distance = 0;
+        for (auto current = &scope; current; current = current->parent, ++distance) {
+            for (const auto& entry : current->symbols) {
+                const auto& symbol = *entry.second;
+                if (current->parent &&
+                    symbol.kind != SymbolKind::Parameter &&
+                    symbol.definition_loc.offset > offset) {
+                    continue;
+                }
+                if (!seen.insert(symbol.name).second || !matches(symbol.name)) continue;
 
-                auto valueType = symbol.type;
-                if (symbol.kind == SymbolKind::Function && symbol.signature) {
-                    valueType = symbol.signature->result;
-                }
-                const int typeBonus =
-                    context.expected && sameType(context.expected, valueType) ? 100 : 0;
-                const int score = 100 - distance * 5 + typeBonus;
-                out.push_back({symbol.name,
-                               symbol.kind == SymbolKind::Function ? "function" :
-                               symbol.kind == SymbolKind::Parameter ? "parameter" : "variable",
-                               symbol.type ? symbol.type->str() : "",
-                               score});
-            }
-        }
-    }
+                auto valueType = symbol.type;
+                if (symbol.kind == SymbolKind::Function && symbol.signature) {
+                    valueType = symbol.signature->result;
+                }
+                const int typeBonus =
+                    context.expected && sameType(context.expected, valueType) ? 100 : 0;
+                const int score = 100 - distance * 5 + typeBonus;
+                out.push_back({symbol.name,
+                               symbol.kind == SymbolKind::Function ? "function" :
+                               symbol.kind == SymbolKind::Parameter ? "parameter" : "variable",
+                               symbol.type ? symbol.type->str() : "",
+                               score});
+            }
+        }
+    }
 
-    std::sort(out.begin(), out.end(), [](const auto& left, const auto& right) {
-        return left.score != right.score ? left.score > right.score
-                                         : left.name < right.name;
-    });
-    return out;
+    std::sort(out.begin(), out.end(), [](const auto& left, const auto& right) {
+        return left.score != right.score ? left.score > right.score
+                                         : left.name < right.name;
+    });
+    return out;
 }
 
 } // namespace bminor
